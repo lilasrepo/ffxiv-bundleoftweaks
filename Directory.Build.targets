@@ -1,0 +1,24 @@
+<Project>
+  <!--
+    TC-only (not in upstream). Upstream tweaks that cannot compile against the TC runtime
+    (Dalamud api13 / FFXIVClientStructs 6966 / game 7.20) are excluded here instead of in the
+    csproj, so the csproj can stay take-theirs on every refresh. B1 per CLAUDE.md §4-7:
+    each one is a new upstream tweak TC never shipped, so nothing working is lost.
+      AutoBusy                    PacketDispatcher.HandleActorControlPacket absent from CS 6966
+      PreventConfirmTargetingChat AtkModule.HandleInput absent from CS 6966
+      ReQueueCC                   IChatGui.LogMessage / ILogMessage are API15-only
+      SkipCutscenes               EventFramework.ProcessInitializeScene absent; 7 game-7.5 sigs
+                                  (the standalone SkipCutscene plugin covers this on TC)
+      KeepTooltipsAlive           AddonEvent.PreHide / AddonArgs.PreventOriginal are API15-only
+      CollectableRewardTooltip    two game-7.5 sigs + InventoryItem.Handle / StringArrayData.Span (API15 / CS 7.x)
+    Remove an entry when TC's FFXIVClientStructs / Dalamud gains the member.
+  -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Automaton'">
+    <Compile Remove="Tweaks\AutoBusy.cs" />
+    <Compile Remove="Tweaks\PreventConfirmTargetingChat.cs" />
+    <Compile Remove="Tweaks\ReQueueCC.cs" />
+    <Compile Remove="Tweaks\SkipCutscenes.cs" />
+    <Compile Remove="Tweaks\KeepTooltipsAlive.cs" />
+    <Compile Remove="Tweaks\CollectableRewardTooltip.cs" />
+  </ItemGroup>
+</Project>

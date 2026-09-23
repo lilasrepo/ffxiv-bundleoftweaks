@@ -1,0 +1,14 @@
+{
+    "Author": "croizat",
+    "Name": "CBT",
+    "Punchline": "Yet another tweaks collection plugin.",
+    "Description": "Tweaks that are sometimes simple, sometimes not.",
+    "InternalName": "Automaton",
+    "ApplicableVersion": "any",
+    "DalamudApiLevel": 13,
+    "IconUrl": "https://s3.puni.sh/media/plugin/34/icon-z405dwrdjem.png",
+    "RepoUrl": "https://github.com/Jaksuhn/ffxiv-bundleoftweaks",
+    "Tags": [
+        "automation"
+    ]
+}
