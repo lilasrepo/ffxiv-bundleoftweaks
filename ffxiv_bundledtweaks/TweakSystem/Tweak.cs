@@ -1,3 +1,5 @@
+﻿using clib.Ui;
+using ComplexTweaks.TweakSystem.Packs;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Game.Command;
 using Dalamud.Game.Text;
@@ -17,14 +19,15 @@ public abstract partial class Tweak : ITweak {
     public Tweak() {
         CachedType = GetType();
         InternalName = CachedType.Name;
+        PackId = TweakActivation.PackId;
         IncompatibilityWarnings = [.. CachedType.GetCustomAttributes<IncompatibilityWarningAttribute>()];
 
-        Requirements = IPCRegistry.Get().GetMany([.. CachedType.GetCustomAttributes<RequiresAttribute>().SelectMany(r => r.Id.Flags).Where(id => id != Ipc.None).Distinct()]);
+        Requirements = IPCRegistry.Get().Required(CachedType);
         RequiredClientStructsVersion = (CachedType.GetCustomAttribute<RequiresClientStructsAttribute>()?.MinVersion ?? 0, CachedType.GetCustomAttribute<RequiresClientStructsAttribute>()?.MaxVersion ?? uint.MaxValue);
-        IsDebug = CachedType.GetCustomAttribute<DebugAttribute>() != null;
         var disabledAttr = CachedType.GetCustomAttribute<DisabledAttribute>();
         Disabled = disabledAttr != null;
         DisabledReason = disabledAttr?.Reason;
+        NoPvP = CachedType.GetCustomAttribute<DisableInPvPAttribute>() != null;
 
         try {
             SetupHooks();
@@ -42,16 +45,25 @@ public abstract partial class Tweak : ITweak {
 
     public Type CachedType { get; }
     public string InternalName { get; }
+    public string? PackId { get; }
+    public string ConfigKey => PackId == null ? InternalName : $"{PackId}/{InternalName}";
     public IncompatibilityWarningAttribute[] IncompatibilityWarnings { get; }
     public BaseIPC[] Requirements { get; }
 
     public abstract string Name { get; }
     public abstract string Description { get; }
-    public bool IsDebug { get; }
     public bool Disabled { get; }
     public string? DisabledReason { get; }
+    public bool NoPvP { get; }
+    public bool IsSuspended => NoPvP && IClientState.Get().IsPvP;
 
     public TweakStatus Status { get; protected set; } = TweakStatus.Disabled;
+
+    public (string Name, Color Color) DisplayStatus
+        => Status == TweakStatus.Disabled && IsSuspended && ConfigService.Get().Config.EnabledTweaks.Contains(ConfigKey)
+            ? ("Suspended (PvP)", Colors.Grey3)
+            : (Status.GetName(), Status.GetColor());
+    protected object Lifecycle { get; } = new();
     public (uint Min, uint Max) RequiredClientStructsVersion { get; }
 
     protected Automation Automation { get; private set; } = null!;
@@ -71,60 +83,64 @@ public abstract partial class Tweak : ITweak {
     public virtual void OnEnable() { }
     public virtual void OnDisable() { }
 
-    public bool ShouldEnable() => ConfigService.Get().Config.EnabledTweaks.Contains(InternalName) && Status != TweakStatus.Enabled && (!IsDebug || ConfigService.Get().Config.ShowDebug);
-    public bool ShouldDisable() => Status == TweakStatus.Enabled && (!ConfigService.Get().Config.EnabledTweaks.Contains(InternalName) || IsDebug && !ConfigService.Get().Config.ShowDebug);
+    public bool ShouldEnable() => ConfigService.Get().Config.EnabledTweaks.Contains(ConfigKey) && Status != TweakStatus.Enabled && !IsSuspended;
+    public bool ShouldDisable() => Status == TweakStatus.Enabled && (!ConfigService.Get().Config.EnabledTweaks.Contains(ConfigKey) || IsSuspended);
 
     public Task StartAsync(CancellationToken _) {
-        var cfg = ConfigService.Get().Config;
-        if (!cfg.EnabledTweaks.Contains(InternalName))
+        lock (Lifecycle) {
+            var cfg = ConfigService.Get().Config;
+            if (!cfg.EnabledTweaks.Contains(ConfigKey))
+                return Task.CompletedTask;
+
+            if (Status == TweakStatus.Enabled || Status.IsTerminal())
+                return Task.CompletedTask;
+
+            if (IsSuspended) {
+                Debug("Not enabling: suspended in PvP");
+                return Task.CompletedTask;
+            }
+
+            if (!CanBeEnabled()) {
+                var missing = Requirements.Where(r => !r.IsLoaded);
+                ModuleMessage(missing.Any()
+                    ? $"Feature not enabled due to missing dependencies ({string.Join(", ", missing.Select(m => m.Name))}). Please install them then re-enable this feature."
+                    : $"Feature not enabled due to invalid ClientStructs version [{Svc.Interface.ClientStructsVersion}].");
+                return Task.CompletedTask;
+            }
+
+            try {
+                Information("Enabling tweak");
+                EnsureWindow();
+                EnableCommands();
+                OnEnable();
+                foreach (var hook in EnumerateHooks())
+                    EnableHook(hook);
+                Status = TweakStatus.Enabled;
+            }
+            catch (SignatureException ex) {
+                Status = TweakStatus.Outdated;
+                Error(ex, "Error while enabling tweak");
+                RemoveOwnedWindow();
+            }
+            catch (KeyNotFoundException ex) {
+                Status = TweakStatus.Outdated;
+                Error(ex, "Error while enabling tweak");
+                RemoveOwnedWindow();
+            }
+            catch (Exception ex) {
+                Status = TweakStatus.Error;
+                Error(ex, "Error while enabling tweak");
+                RemoveOwnedWindow();
+            }
+
             return Task.CompletedTask;
-
-        if (IsDebug && !cfg.ShowDebug) {
-            cfg.EnabledTweaks.Remove(InternalName);
-            return Task.CompletedTask;
         }
-
-        if (Status == TweakStatus.Enabled || Status.IsTerminal())
-            return Task.CompletedTask;
-
-        if (!CanBeEnabled()) {
-            ModuleMessage(Requirements.Any(r => !r.IsLoaded)
-                ? "Feature not enabled due to missing dependencies. Please install them then re-enable this feature."
-                : $"Feature not enabled due to invalid ClientStructs version [{Svc.Interface.ClientStructsVersion}].");
-            return Task.CompletedTask;
-        }
-
-        try {
-            Information("Enabling tweak");
-            EnsureWindow();
-            EnableCommands();
-            OnEnable();
-            foreach (var hook in EnumerateHooks())
-                EnableHook(hook);
-            Status = TweakStatus.Enabled;
-        }
-        catch (SignatureException ex) {
-            Status = TweakStatus.Outdated;
-            Error(ex, "Error while enabling tweak");
-            RemoveOwnedWindow();
-        }
-        catch (KeyNotFoundException ex) {
-            Status = TweakStatus.Outdated;
-            Error(ex, "Error while enabling tweak");
-            RemoveOwnedWindow();
-        }
-        catch (Exception ex) {
-            Status = TweakStatus.Error;
-            Error(ex, "Error while enabling tweak");
-            RemoveOwnedWindow();
-        }
-
-        return Task.CompletedTask;
     }
 
     public Task StopAsync(CancellationToken _) {
-        if (Status != TweakStatus.Enabled)
-            return Task.CompletedTask;
+        lock (Lifecycle)
+            if (Status != TweakStatus.Enabled)
+                return Task.CompletedTask;
 
         try {
             Information("Disabling tweak");
@@ -145,8 +161,9 @@ public abstract partial class Tweak : ITweak {
     }
 
     public virtual void Dispose() {
-        if (Status is TweakStatus.Disposed or TweakStatus.Outdated)
-            return;
+        lock (Lifecycle)
+            if (Status is TweakStatus.Disposed or TweakStatus.Outdated)
+                return;
 
         try {
             Information("Disposing tweak");
@@ -246,37 +263,38 @@ public abstract partial class Tweak : ITweak {
 
 public abstract partial class Tweak // Config / Commands
 {
-    protected IEnumerable<MethodInfo> CommandHandlers
-        => CachedType
+    protected (MethodInfo Method, CommandHandlerAttribute Attr)[] CommandHandlers
+        => field ??= [.. CachedType
             .GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
-            .Where(mi => mi.GetCustomAttribute<CommandHandlerAttribute>() != null);
+            .Select(mi => (mi, mi.GetCustomAttribute<CommandHandlerAttribute>()!))
+            .Where(x => x.Item2 != null)];
 
     public virtual void DrawConfig() {
         DrawGeneratedConfig();
         DrawCustomConfig();
+#if DEBUG
+        DrawDebugConfig();
+#endif
         DrawCommands();
     }
 
     protected virtual void DrawCustomConfig() { }
+    protected virtual void DrawDebugConfig() { }
 
     protected void DrawGeneratedConfig() {
         var config = GetConfigObject();
         if (CachedConfigType is null || config is null)
             return;
 
-        var configFields = CachedConfigType.GetFields()
-            .Select(fieldInfo => (FieldInfo: fieldInfo, Attribute: fieldInfo.GetCustomAttribute<BaseConfigAttribute>()))
-            .Where(tuple => tuple.Attribute != null)
-            .Cast<(FieldInfo, BaseConfigAttribute)>();
-
-        if (!configFields.Any())
+        var configFields = BaseConfigAttribute.Fields(CachedConfigType);
+        if (configFields.Length == 0)
             return;
 
         ImGui.DrawSection("Configuration");
 
-        foreach (var (field, attr) in configFields) {
+        foreach (var (field, attr, dependsOn) in configFields) {
             var hasDependency = !string.IsNullOrEmpty(attr.DependsOn);
-            var isDisabled = hasDependency && (bool?)CachedConfigType.GetField(attr.DependsOn)?.GetValue(config) == false;
+            var isDisabled = hasDependency && (bool?)dependsOn?.GetValue(config) == false;
 
             using var id = ImRaii.PushId(field.Name);
             using var indent = ImGui.ConfigIndent(hasDependency);
@@ -289,8 +307,7 @@ public abstract partial class Tweak // Config / Commands
     public virtual void OnConfigChange(string fieldName) { }
 
     internal void OnConfigChangeInternal(string fieldName) {
-        foreach (var methodInfo in CommandHandlers) {
-            var attr = methodInfo.GetCustomAttribute<CommandHandlerAttribute>()!;
+        foreach (var (methodInfo, attr) in CommandHandlers) {
             if (attr.ConfigFieldName != fieldName)
                 continue;
 
@@ -314,8 +331,7 @@ public abstract partial class Tweak // Config / Commands
     }
 
     protected virtual void EnableCommands(bool onlyAbsent = false) {
-        foreach (var methodInfo in CommandHandlers) {
-            var attr = methodInfo.GetCustomAttribute<CommandHandlerAttribute>()!;
+        foreach (var (methodInfo, attr) in CommandHandlers) {
             if (!IsCommandEnabled(methodInfo, attr, warnIfMissingReqs: !onlyAbsent))
                 continue;
 
@@ -339,8 +355,7 @@ public abstract partial class Tweak // Config / Commands
     }
 
     protected virtual void DisableCommands() {
-        foreach (var methodInfo in CommandHandlers) {
-            var attr = methodInfo.GetCustomAttribute<CommandHandlerAttribute>()!;
+        foreach (var (_, attr) in CommandHandlers) {
             if (!IsCommandConfigEnabled(attr))
                 continue;
 
@@ -353,7 +368,7 @@ public abstract partial class Tweak // Config / Commands
         if (!IsCommandConfigEnabled(attr))
             return false;
 
-        var missing = GetMissingCommandRequirements(methodInfo);
+        var missing = IPCRegistry.Get().GetMissing(methodInfo);
         if (missing.Length == 0)
             return true;
 
@@ -378,26 +393,24 @@ public abstract partial class Tweak // Config / Commands
             ?? throw new InvalidOperationException($"Configuration field {attr.ConfigFieldName} in {CachedConfigType.Name} not found.");
     }
 
-    private static BaseIPC[] GetMissingCommandRequirements(MethodInfo methodInfo) {
-        var reqs = methodInfo.GetCustomAttributes<RequiresAttribute>().SelectMany(r => r.Id.Flags).Where(id => id != Ipc.None).Distinct().ToArray();
-        if (reqs.Length == 0)
-            return [];
-        return IPCRegistry.Get().AreAllLoaded(reqs) ? [] : IPCRegistry.Get().GetMissing(reqs);
-    }
-
     protected void DrawCommands() {
-        var commandHandlers = CommandHandlers
-            .Select(m => m.GetCustomAttribute<CommandHandlerAttribute>()!)
-            .Where(IsCommandConfigEnabled)
-            .Where(attr => attr.Commands.Any(cmd => ICommandManager.Get().Commands.ContainsKey(cmd)));
-
-        if (!commandHandlers.Any())
+        if (CommandHandlers.Length == 0)
             return;
 
-        ImGui.DrawSection("Available Commands");
-        foreach (var attr in commandHandlers) {
-            foreach (var cmd in attr.Commands.Where(ICommandManager.Get().Commands.ContainsKey)) {
-                var commandInfo = ICommandManager.Get().Commands[cmd];
+        var commands = ICommandManager.Get().Commands;
+        var header = false;
+        foreach (var (_, attr) in CommandHandlers) {
+            if (!IsCommandConfigEnabled(attr))
+                continue;
+
+            foreach (var cmd in attr.Commands) {
+                if (!commands.TryGetValue(cmd, out var commandInfo))
+                    continue;
+                if (!header) {
+                    ImGui.DrawSection("Available Commands");
+                    header = true;
+                }
+
                 ImGui.Text($"{cmd}");
                 if (!string.IsNullOrEmpty(commandInfo.HelpMessage)) {
                     ImGui.SameLine();
@@ -417,7 +430,7 @@ public abstract partial class Tweak // Config / Commands
     private void EnableCommand(string command, string helpMessage, MethodInfo methodInfo) {
         var originalHandler = methodInfo.CreateDelegate<IReadOnlyCommandInfo.HandlerDelegate>(this);
         void handler(string cmd, string args) {
-            var missing = GetMissingCommandRequirements(methodInfo);
+            var missing = IPCRegistry.Get().GetMissing(methodInfo);
             if (missing.Length > 0) {
                 ModuleMessage($"Command {cmd} requires: {string.Join(", ", missing.Select(ipc => ipc.Name))}");
                 return;

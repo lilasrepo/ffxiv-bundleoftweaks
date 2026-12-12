@@ -1,4 +1,5 @@
 using clib;
+using ComplexTweaks.Tasks;
 using Dalamud.Plugin;
 using FFXIVClientStructs.FFXIV.Client.Game.Event;
 using System.Threading;
@@ -33,23 +34,18 @@ public sealed class Plugin : IDalamudPlugin {
             var arguments = args.Split(' ');
             var subcommand = arguments[0];
             var @params = arguments.Skip(1).ToArray();
-            var cfg = ConfigService.Get().Config;
             switch (subcommand) {
                 case string cmd when cmd.StartsWith('d') && !cmd.EqualsIgnoreCase("disable"):
                     WindowsService.Get().ToggleDebug();
                     break;
                 case "enable":
-                    if (TweakService.Get().Tweaks.FirstOrDefault(t => t.InternalName == @params[0]) is { } tweak && !cfg.EnabledTweaks.Contains(tweak.InternalName) && (!tweak.IsDebug || cfg.ShowDebug))
-                        cfg.EnabledTweaks.Add(tweak.InternalName);
+                    TweakService.Get().Enable(@params[0]);
                     break;
                 case "disable":
-                    cfg.EnabledTweaks.Remove(@params[0]);
+                    TweakService.Get().Disable(@params[0]);
                     break;
                 case "toggle":
-                    if (cfg.EnabledTweaks.Contains(@params[0]))
-                        cfg.EnabledTweaks.Remove(@params[0]);
-                    else
-                        cfg.EnabledTweaks.Add(@params[0]);
+                    TweakService.Get().Toggle(@params[0]);
                     break;
                 case "stop":
                     Svc.Automation.Stop();
@@ -57,6 +53,9 @@ public sealed class Plugin : IDalamudPlugin {
                         t.StopAutomation();
                     foreach (var t in TweakService.Get().Tweaks.OfType<ARTweak>())
                         t.AutoRetainer.FinishCharacterPostProcess();
+                    break;
+                case "task":
+                    TaskRegistry.Run(@params.FirstOrDefault() ?? "", string.Join(' ', @params.Skip(1)));
                     break;
                 case "leave":
                     EventFramework.LeaveCurrentContent(true);

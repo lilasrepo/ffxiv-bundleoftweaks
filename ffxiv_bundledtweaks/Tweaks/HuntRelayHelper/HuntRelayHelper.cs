@@ -66,33 +66,16 @@ public class HuntRelayHelper : Tweak<HuntRelayHelperConfiguration> {
     private RelayPayload? LastRelay;
     private readonly List<RelayPayload> _huntAlertsRelays = [];
 
-    public record struct HuntAlertMessage(
-        string Message,
-        string HuntType,
-        string HuntKind,
-        uint HuntWorldId,
-        uint CurrentWorldId,
-        uint CurrentWorldRegionGroupId,
-        uint HuntWorldRegionGroupId,
-        DateTimeOffset PostedTime,
-        long PostedEpoch,
-        uint StartingAetheryteId,
-        uint StartingTerritoryTypeId,
-        int Instance,
-        Vector2? MapLocationCoords,
-        uint? CreatureNameId
-    );
-
     public override void OnEnable() {
         ChatMessageCompat.Subscribe(OnChatMessage); // porting-note(api13): see ChatMessageCompat
         RelayLinkPayload = IChatGui.Get().AddChatLinkHandler((uint)LinkHandlerId.RelayLinkPayload, HandleRelayLink);
-        Svc.Interface.GetIpcSubscriber<HuntAlertMessage, object>("HuntAlerts.OnHuntAlertMessageReceived").Subscribe(OnHuntAlert);
+        HuntAlertsIPC.Get().OnHuntAlert += OnHuntAlert;
     }
 
     public override void OnDisable() {
         ChatMessageCompat.Unsubscribe(OnChatMessage);
         IChatGui.Get().RemoveChatLinkHandler((uint)LinkHandlerId.RelayLinkPayload);
-        Svc.Interface.GetIpcSubscriber<HuntAlertMessage, object>("HuntAlerts.OnHuntAlertMessageReceived").Unsubscribe(OnHuntAlert);
+        HuntAlertsIPC.Get().OnHuntAlert -= OnHuntAlert;
         _huntAlertsRelays.Clear();
     }
 
@@ -172,7 +155,7 @@ public class HuntRelayHelper : Tweak<HuntRelayHelperConfiguration> {
 
         ImGui.DrawSection("Chat Message Pattern");
         ImGui.InputText($"##{nameof(Config.ChatMessagePattern)}", ref Config.ChatMessagePattern, 64);
-        ImGuiComponents.HelpMarker("Available tags: <world>, <type>, <flag>");
+        ImGuiComponents.HelpMarker("Available tags: <world>, <type>, <flag>, <datacenter>");
 
         ImGui.DrawSection("Relay Type Configuration");
         foreach (var t in Config.Types.ToList().Select((x, i) => new { Value = x, Index = i })) {
@@ -205,6 +188,12 @@ public class HuntRelayHelper : Tweak<HuntRelayHelperConfiguration> {
                 // ignoring instance matching cause that won't ever be right for no instance s ranks and trains
                 if (_huntAlertsRelays.FirstOrDefault(r => r.World.RowId == world?.RowId && r.RelayType == relayType) is RelayPayload relay) {
                     Log($"HuntAlerts relay detected: {relay}");
+
+                    if (relay.MapLink.XCoord == 0 && relay.MapLink.YCoord == 0) {
+                        Log($"HuntAlerts relay has no coordinates, skipping");
+                        return;
+                    }
+
                     mlp = relay.MapLink;
                     message.Message = new SeString().Append(message.Message.Payloads).Append([RelayLinkPayload, new IconPayload(BitmapFontIcon.NotoriousMonster), relay.ToRawPayload(), RawPayload.LinkTerminator]);
                     _huntAlertsRelays.Remove(relay);
@@ -290,12 +279,12 @@ public class HuntRelayHelper : Tweak<HuntRelayHelperConfiguration> {
     }
 
     private Lumina.Text.SeStringBuilder BuildRelayMessage(MapLinkPayload MapLink, World World, uint? Instance, uint RelayType, bool removeWorld = false) {
-        var pattern = "(?i)(<flag>|<world>|<type>)";
-        var msg = removeWorld ? Regex.Replace(Config.ChatMessagePattern, @"[^\s]*<world>[^\s]*", "").Replace(@"\s+", " ").Trim() : Config.ChatMessagePattern;
+        var pattern = "(?i)(<flag>|<world>|<type>|<datacenter>)";
+        var msg = removeWorld ? Regex.Replace(Regex.Replace(Config.ChatMessagePattern, @"[^\s]*<world>[^\s]*", "", RegexOptions.IgnoreCase), @"\s+", " ").Trim() : Config.ChatMessagePattern;
         var splitMsg = Regex.Split(msg, pattern);
         var sb = new Lumina.Text.SeStringBuilder();
         foreach (var s in splitMsg) {
-            switch (s) {
+            switch (s.ToLowerInvariant()) {
                 case "<flag>":
                     // Hook PronounModule.Instance()->VirtualTable->ProcessString and decode the Utf8String to check the args here in case they change in the future
                     sb.BeginMacro(Lumina.Text.Payloads.MacroCode.Fixed)
@@ -327,6 +316,9 @@ public class HuntRelayHelper : Tweak<HuntRelayHelperConfiguration> {
                             sb.Append(Config.Types[(int)RelayTypes.FATE].TypeFormat);
                             break;
                     }
+                    break;
+                case "<datacenter>":
+                    sb.Append(World.DataCenter.Value.Name);
                     break;
                 default:
                     sb.Append(s);
@@ -371,27 +363,30 @@ public class HuntRelayHelper : Tweak<HuntRelayHelperConfiguration> {
 
         World? partial = null;
         if (Config.AllowPartialWorldMatches)
-            foreach (var word in RemoveConflicts(text).Split(' ').Where(t => !t.IsEmpty && t.Length > 2))
+            foreach (var word in text.RemoveNotoriousMonsterNames().Split(' ').Where(t => !t.IsEmpty && t.Length > 2))
                 partial ??= World.FirstOrNull(x => x.IsPublic && x.DataCenter.RowId == IPlayerState.Get().CurrentWorld.Value.DataCenter.RowId && x.Name.ExtractText().Contains(word.FilterNonAlphanumeric(), StringComparison.OrdinalIgnoreCase));
 
-        return (partial ?? World.FirstOrNull(x => x.IsPublic && RemoveConflicts(text).Contains(x.Name.ExtractText(), StringComparison.OrdinalIgnoreCase)) ?? null, heuristicInstance != 0 ? (uint)heuristicInstance : (uint)mapInstance, (uint)relayType);
+        return (partial ?? World.FirstOrNull(x => x.IsPublic && text.RemoveNotoriousMonsterNames().Contains(x.Name.ExtractText(), StringComparison.OrdinalIgnoreCase)) ?? null, heuristicInstance != 0 ? (uint)heuristicInstance : (uint)mapInstance, (uint)relayType);
     }
 
-    // I think this is the only case where an S rank has the name of a world contained within it
-    private string RemoveConflicts(string text) => text.Replace("kaiser behemoth", string.Empty, StringComparison.OrdinalIgnoreCase);
-
-    private void OnHuntAlert(HuntAlertMessage message) {
+    private void OnHuntAlert(HuntAlertsIPC.HuntAlertMessage message) {
         Log($"Received HuntAlert: {message}");
         var mapPos = Aetheryte.TryGetRow(message.StartingAetheryteId, out var row) && MapUtil.WorldToMap(Coords.AetherytePosition(row)) is { } vec3
             ? message.MapLocationCoords ?? new Func<Vector2>(() => {
-                Log($"{nameof(HuntAlertMessage)} didn't contain a position. Using position of {row.AethernetName.Value.Name} ({vec3.X}, {vec3.Y})");
+                Log($"{nameof(HuntAlertsIPC.HuntAlertMessage)} didn't contain a position. Using position of {row.AethernetName.Value.Name} ({vec3.X}, {vec3.Y})");
                 return new Vector2(vec3.X, vec3.Y);
             })()
             : message.MapLocationCoords ?? null;
 
         if (mapPos is not { } pos) return;
 
-        var maplink = new MapLinkPayload(message.StartingTerritoryTypeId, TerritoryType.GetRow(message.StartingTerritoryTypeId).Map.RowId, pos.X, pos.Y);
+        var territoryId = message.StartingTerritoryTypeId != 0 ? message.StartingTerritoryTypeId : row.Territory.RowId;
+        if (territoryId == 0) {
+            Log($"{nameof(HuntAlertsIPC.HuntAlertMessage)} has no zone, skipping");
+            return;
+        }
+
+        var maplink = new MapLinkPayload(territoryId, TerritoryType.GetRow(territoryId).Map.RowId, pos.X, pos.Y);
         var relayType = message.HuntType switch {
             "srank" => RelayTypes.SRank,
             "new_hunt" => RelayTypes.Train,

@@ -2,6 +2,7 @@ using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.Game.ClientState.Objects.Types;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Fate;
+using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using Lumina.Excel.Sheets;
 using Lumina.Extensions;
@@ -14,7 +15,7 @@ namespace ComplexTweaks.Tweaks;
 
 internal sealed class FateGrind(FateToolKit tweak) : TaskBase {
     private const string _presetName = "CBT - DwD";
-    private const string _presetCompressed = "G4YhAORUXTtl2E+e+WjPVqrAATn5Vo7kAFPsV3yB7j9/70DoI3XCfiCJZdG691lWNtaisUHCTIelGa+JY91FvfGTokqT38YDAFHigYQPIgpreIL4FIvJuwHStv2enPDh2ykBRGidk7b1gp5tZxlZW+NJ7ZqgeD6kxm5NLHz4/EmHvw0QhtcdNjvhg0iDOsGDgy6aqhsrfBCJweWeWvGr+fGpa2gWRYyWALFEsD/hxU24MX3DJbBUvzMaLy4jRnIK+9XK4W6Tnu0BWTc7GWB6THu8IFtBpG2FD6La6BVPIOJuP3kUzIUfkGCeEAyV9lWbtQTsmMdnTLkLi4zyTls59VXZFK/C5SxyaB+i7OtM4nFtDB+N/bUx4UTJrA2mbaWnZWAR1fYIA16M0rLmvpQ9GdYHIg43XEV8rMxih0BYqkDKXVuWbCu/gwy8LJS2YcCbmddO80abdWXwX6BhCs061ASYTLMvK2VRdsKSlaF9e2eRel1WYjXt7gXKYQZgpv3yYHnN/c+yElS13B8toQqb71sixb0MZ3b6NtI2zfZCF/MaKBYWd8821Ua7TWQPS9v5waJiF1FOYpV1xhTv1qXI9Mx67xQglupiGgqQ4K1wXcIzGi9Cx9QJHz71SBvkhHvqguKPgkjaE02IfFICPiE1mt337obevPVU3vksbXfAvbRHOpDJ0GAVk2NteKVQU80CebPSJprOZjwAeIwHDw==";
+    private const string _presetCompressed = "GxEiAORUXTtl2E+eebRnc4HugJx8KwccwRT7ZR/w1bLlhFFIjCaefckjDMbhUNcdDtwH1YsrXRgkzhaHxelWZWmzyC4A8wMn/+22AESJJxIFCK1quAFzNaI3b4CNm/ORsihg2SkBhIo527jpyzPHFBnZx9C3Pq/lZPqQGlNDLAp4XsmGtb0QhtcJ1wdRgBjKeoCHOrb4Vd1YUYAYBFwdaSNW9f8vKocWcMRoFSA2iTxe8TtHzBfwjVFI0H2vhCrIqHFfGPqm1JLJS52328xMm5w5npD9OlcGmGnoiN9SW0Fs3IgCRLXzW+6B5nRMI5ILecVELgbCJ9Nx6kMjAUaRBFhT7mCxeuy5Vs6cujjEa7A6izG0D3HxPj73oSGosb82iBQlcwMZm8bAUtfbEQ14cdrInvty8RrYn6gkyLpKfKzMzc4XK5W0nnvVaLCttrUIuVs6b2buk+edD00V8JO6pDsMzYkOVspJ6WFlVCrvwVJZW8eKcTPvXuB2zDSiuU1/sNyPj5+xIqva1h8typ2b71suikep5tv0bcSCp93Rd7iXbnGfOQ598Hmn42m1pXiwOLNHxIlxI8+6hd66ITLdsj9mo4+n+g5rkdE9aoM0LOEXhr7GzJREAc/Lt8GY8EhJTtKiWDoSRXTxyUiZlBrDAXq46jBvPdU7cIk5+wvJpkk0pkm3ZRjzWcZ0wqONFzpReLYiyFBmH2Sq4qZqWSLvtj48xRDSbQH8d1v/";
     private static readonly string _preset = _presetCompressed.FromBase64();
 
     private int PullSize => IPlayerState.Get().ClassJob.Value switch {
@@ -32,6 +33,11 @@ internal sealed class FateGrind(FateToolKit tweak) : TaskBase {
             BossModIPC.Get().Create(_preset, true);
         try {
             while (!CancelToken.IsCancellationRequested && tweak.Running) {
+                if (ShouldSpendGemstones()) {
+                    await SpendGemstones();
+                    continue;
+                }
+
                 tweak.StopIfNoRemaining();
                 if (tweak.PendingStopWhenSafe && PublicEvent.CurrentFate is null && !ICondition.Get()[ConditionFlag.InCombat]) {
                     tweak.PendingStopWhenSafe = false;
@@ -582,7 +588,13 @@ internal sealed class FateGrind(FateToolKit tweak) : TaskBase {
         var hasEffectiveZones = tweak.GetEffectiveSwapZones() is { Count: > 0 } || tweak.HasSelectedSwapZones;
         if (!HasTwistOfFate && (hasEffectiveZones || tweak.Config.SwapZones)) {
             using var scope = BeginScope("SwapZones");
-            var destination = tweak.GetNextPreferredSwapZone(Player.Territory.RowId) ?? GetNextAchievementZone() ?? GetRandomSameExpacZone();
+            var destination = tweak.GetNextPreferredSwapZone(Player.Territory.RowId) ?? GetNextAchievementZone() ?? GetRandomZoneInLevelRange();
+            if (destination is null) {
+                Status = $"No zones with fates in level range [{tweak.Config.MinLevel}, {tweak.Config.MaxLevel}]";
+                await Mount();
+                await NextFrame(60);
+                return;
+            }
             if (destination == Player.Territory.RowId) {
                 Status = HasSkippedFatesOnly ? "Waiting for another fate (current target unreachable)" : "Waiting for fates in selected zones";
                 await Mount();
@@ -592,8 +604,8 @@ internal sealed class FateGrind(FateToolKit tweak) : TaskBase {
 
             var fromTerritoryId = Player.Territory.RowId;
             await Mount();
-            await TeleportTo(destination, Vector3.Zero);
-            await ApplySwapZoneActions(fromTerritoryId, destination);
+            await TeleportTo(destination.Value, Vector3.Zero);
+            await ApplySwapZoneActions(fromTerritoryId, destination.Value);
         }
         else {
             using var scope = BeginScope("WaitForFates");
@@ -641,6 +653,68 @@ internal sealed class FateGrind(FateToolKit tweak) : TaskBase {
         await WaitWhileBusy();
         Log($"Summoning {actions.TargetCompanion.Value.Singular}");
         await TryUntil(() => { unsafe { ActionManager.Instance()->UseAction(ActionType.Companion, id); } }, () => IPlayerState.Get().Minion.RowId == id, "SummonMinion", timeoutSeconds: 5);
+    }
+
+    private bool ShouldSpendGemstones() {
+        if (!GemstoneGrindMode.ShouldSpend) {
+            tweak.GemstoneSpendExhausted = false;
+            return false;
+        }
+
+        return tweak.CanSpendGemstones
+            && Player is { } p && p.Available
+            && PublicEvent.CurrentFate is null
+            && WaitForExpiryFateId is null
+            && !HasTwistOfFate
+            && !ICondition.Get()[ConditionFlag.InCombat]
+            && !ICondition.Get()[ConditionFlag.Unconscious];
+    }
+
+    private async Task SpendGemstones() {
+        using var scope = BeginScope(nameof(SpendGemstones));
+        var ks = KnightshopperIPC.Get();
+
+        DeactivateIntegrations(clearNextFate: true);
+        if (ks.IsBusy) {
+            Status = "Waiting for Knightshopper";
+            await WaitWhile(() => ks.IsBusy, "WaitForKnightshopperIdle");
+        }
+
+        await WaitWhileBusy();
+        (var lastZone, var lastPos) = (Player!.Territory.RowId, Player!.Position);
+
+        var start = ks.Start(KnightshopperIPC.CurrencyId.BicolorGemstone);
+        if (!start.Started) {
+            Warning($"Knightshopper did not start ({start.Result}): {start.Message}");
+            tweak.GemstoneSpendExhausted = true;
+            return;
+        }
+
+        Status = "Spending gemstones";
+        Log($"Knightshopper operation {start.OperationId} started");
+        KnightshopperIPC.PurchaseStatus result = default;
+        var finished = false;
+        try {
+            await WaitUntil(() => finished = (result = ks.GetStatus(start.OperationId)).IsFinished, "WaitForKnightshopper", checkFrequency: 1000);
+        }
+        finally {
+            if (!finished)
+                ks.Cancel(start.OperationId);
+        }
+
+        Log($"Knightshopper finished: {result.State} {result.Message}");
+        if (result.State is not KnightshopperIPC.PurchaseState.Succeeded)
+            Warning($"Knightshopper {result.State}: {result.Message}");
+
+        // list ran but it wasn't set to perpetual spending or something so we still have more to spend. Don't retry spending
+        if (GemstoneGrindMode.ShouldSpend)
+            tweak.GemstoneSpendExhausted = true;
+
+        await WaitUntil(() => Player is { Available: true } && GameMain.IsTerritoryLoaded && !Player.IsBusy, "WaitForPlayerFree");
+        if (Player!.Territory.RowId != lastZone) {
+            await TeleportTo(lastZone, lastPos);
+            await UseAethernet(lastZone, lastPos);
+        }
     }
 
     private void HandleIntegrations() {
@@ -757,11 +831,13 @@ internal sealed class FateGrind(FateToolKit tweak) : TaskBase {
             ? agent->Tabs[currentTabIndex].Zones.ToArray()
             : agent->Tabs.ToArray().SelectMany(tab => tab.Zones.ToArray());
 
-        return zones.FirstOrNull(zone => zone.NeededFates - zone.FateProgress > 0)?.TerritoryTypeId;
+        return zones.FirstOrNull(zone => zone.NeededFates - zone.FateProgress > 0 && tweak.IsZoneInLevelRange(zone.TerritoryTypeId))?.TerritoryTypeId;
     }
 
-    private uint GetRandomSameExpacZone() {
-        var rows = TerritoryType.Where(x => x.IsInUse && x.TerritoryIntendedUse.Value.StructsEnum is TerritoryIntendedUse.Overworld && x.ExVersion.RowId == Player.Territory.Value.ExVersion.RowId && !x.IsPvpZone);
-        return rows[new Random().Next(rows.Length)].RowId;
+    private uint? GetRandomZoneInLevelRange() {
+        var rows = TerritoryType.Where(x => x.IsInUse && x.TerritoryIntendedUse.Value.StructsEnum is TerritoryIntendedUse.Overworld && !x.IsPvpZone && tweak.IsZoneInLevelRange(x.RowId));
+        var currentExpac = Player.Territory.Value.ExVersion.RowId;
+        var candidates = rows.Where(x => x.ExVersion.RowId == currentExpac).ToArray() is { Length: > 0 } sameExpac ? sameExpac : rows;
+        return candidates.Length > 0 ? candidates[Random.Shared.Next(candidates.Length)].RowId : null;
     }
 }

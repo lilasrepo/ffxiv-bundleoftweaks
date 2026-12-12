@@ -14,12 +14,12 @@ public partial class CommandsConfiguration {
 }
 
 public partial class Commands : Tweak<CommandsConfiguration> {
-    [Requires(Ipc.BossMod | Ipc.Navmesh)]
+    [Requires<BossModIPC>, Requires<NavmeshIPC>]
     [CommandHandler(["/killflag", "/kf"], "Goes to flag, kills hunt mob at destination.", nameof(Config.EnableKillFlag))]
     internal void OnCommandKillFlag(string _, string arguments) => Svc.Automation.Start(new KillFlag(arguments));
 }
 
-public sealed class KillFlag(string world) : TaskBase {
+public class KillFlag(string world) : TaskBase {
     private const float HUNT_DETECTION_RADIUS = 25.0f;
     private const float LOS_SEARCH_RADIUS = 5.0f;
     private const int LOS_SEARCH_POSITIONS = 8;
@@ -30,14 +30,19 @@ public sealed class KillFlag(string world) : TaskBase {
         if (!world.IsEmpty && IDataManager.Get().FindRow<World>(r => r.Name.ToString().Contains(world, StringComparison.OrdinalIgnoreCase)) is { RowId: var id })
             await HandleWorldTravel((ushort)id);
 
+        await MoveToFlagAndKill();
+    }
+
+    // ret val is whether or not it killed the mob
+    protected async Task<bool> MoveToFlagAndKill() {
         await MoveToFlag(MovementConfig.Default.WithOptions(MovementOptions.Mount | (IPlayerState.Get().MapFlag.TerritoryId != 180 ? MovementOptions.Fly : MovementOptions.None)).WithTolerance(5f));
         using var stop = new OnDispose(() => BossModIPC.Get().ClearActive());
-        await Kill();
+        return await Kill();
     }
 
     private async Task HandleWorldTravel(ushort worldId) {
         using var scope = BeginScope(nameof(HandleWorldTravel));
-        if (ConfigService.Get().Config.EnabledTweaks.Contains(nameof(InstantReturn)) && IPlayerState.Get().Territory.RowId != IPlayerState.Get().HomeAetheryte.Value.Territory.RowId)
+        if (TweakService.Get().IsEnabled("InstantReturn") && IPlayerState.Get().Territory.RowId != IPlayerState.Get().HomeAetheryte.Value.Territory.RowId)
             await Return();
         unsafe {
             AgentWorldTravel.Instance()->Travel(worldId);
@@ -53,7 +58,7 @@ public sealed class KillFlag(string world) : TaskBase {
         await WaitUntilTerritory(IPlayerState.Get().HomeAetheryte.Value.Territory.RowId);
     }
 
-    private async Task Kill() {
+    private async Task<bool> Kill() {
         using var scope = BeginScope(nameof(Kill));
         var target = FindHuntTarget();
         if (target is { }) {
@@ -64,10 +69,10 @@ public sealed class KillFlag(string world) : TaskBase {
             Status = $"Waiting for {target.Name} to die";
             await TargetDead(target);
             BossModIPC.Get().ClearActive();
+            return true;
         }
-        else {
-            Log("No hunt found.");
-        }
+        Log("No hunt found.");
+        return false;
     }
 
     private IGameObject? FindHuntTarget()

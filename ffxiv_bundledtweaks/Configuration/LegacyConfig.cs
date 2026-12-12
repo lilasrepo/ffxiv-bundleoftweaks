@@ -25,7 +25,6 @@ internal sealed class LegacyTweakConfigs {
     public ARQuestingConfiguration ARQuestingConfiguration { get; init; } = new();
     public ClickToMoveConfiguration ClickToMove { get; init; } = new();
     public CommandsConfiguration Commands { get; init; } = new();
-    public DebugToolsConfiguration DebugTools { get; init; } = new();
     public EnhancedDutyStartEndConfiguration EnhancedDutyStartEnd { get; init; } = new();
     public EnhancedLoginLogoutConfig EnhancedLoginLogout { get; init; } = new();
     // TC: FateToolKit is excluded (Directory.Build.targets); its legacy settings are not migrated.
@@ -56,12 +55,12 @@ internal sealed class V4 : IConfigMigration<LegacyConfig> {
     }
 }
 
-internal sealed class V5 : IConfigShapeMigration<LegacyConfig, Config> {
-    public int TargetVersion => Config.CURRENT_CONFIG_VERSION;
+internal sealed class V5 : IConfigShapeMigration<LegacyConfig, ConfigV5> {
+    public int TargetVersion => 5;
 
-    public Config Migrate(LegacyConfig from)
+    public ConfigV5 Migrate(LegacyConfig from)
         => new() {
-            Version = Config.CURRENT_CONFIG_VERSION,
+            Version = TargetVersion,
             EnabledTweaks = from.EnabledTweaks,
             ShowDebug = from.ShowDebug,
             Tweaks = new Dictionary<string, object>(StringComparer.Ordinal) {
@@ -71,7 +70,6 @@ internal sealed class V5 : IConfigShapeMigration<LegacyConfig, Config> {
                 [nameof(ARQuesting)] = from.Tweaks.ARQuestingConfiguration,
                 [nameof(ClickToMove)] = from.Tweaks.ClickToMove,
                 [nameof(Commands)] = from.Tweaks.Commands,
-                [nameof(DebugTools)] = from.Tweaks.DebugTools,
                 [nameof(EnhancedDutyStartEnd)] = from.Tweaks.EnhancedDutyStartEnd,
                 [nameof(EnhancedLoginLogout)] = from.Tweaks.EnhancedLoginLogout,
                 //[nameof(FateToolKit)] = from.Tweaks.FateToolKit,
@@ -80,4 +78,31 @@ internal sealed class V5 : IConfigShapeMigration<LegacyConfig, Config> {
                 [nameof(SimpleCurrencyAlert)] = from.Tweaks.SimpleCurrencyAlertConfig,
             },
         };
+}
+
+internal sealed class ConfigV5 : IPluginConfiguration {
+    public int Version { get; set; }
+    public ObservableCollection<string> EnabledTweaks = [];
+    public Dictionary<string, object> Tweaks = new(StringComparer.Ordinal); // porting-note(api13): C# 14 collection-expression argument
+    public bool ShowDebug;
+}
+
+internal sealed class V6 : IConfigShapeMigration<ConfigV5, Config> {
+    public int TargetVersion => 6;
+
+    public Config Migrate(ConfigV5 from) {
+        var config = new Config {
+            Version = TargetVersion,
+            EnabledTweaks = from.EnabledTweaks,
+            Tweaks = from.Tweaks,
+        };
+        if (from.ShowDebug) {
+            config.Repos.Add(new TweakRepo {
+                Url = "https://github.com/Jaksuhn/SpicePack",
+                Owner = "Jaksuhn",
+                Name = "SpicePack",
+            });
+        }
+        return config;
+    }
 }

@@ -11,7 +11,7 @@ public static unsafe class PlayerExtensions {
     extension(IPlayerCharacter pc) {
         public float CurrentSpeed => ((ControlCustom*)Control.Instance())->CurrentGroundSpeed;
         public float Speed { get => pc.CurrentSpeed / 6f; set => SetSpeed(6 * value); }
-        public byte ReviveState => pc.IsDead ? AgentRevive.Instance()->ReviveState : (byte)0;
+        public byte ReviveState => pc.IsDead ? AgentRevive.Instance()->ReviveState : (byte)0; // porting-note(api13): CS 6966 AgentRevive has a byte ReviveState, no State/ReviveState enum
 
         public static FlagMapMarker MapFlag => AgentMap.Instance()->FlagMapMarkers[0];
         public static List<MapMarkerData> QuestLocations => [.. Map.Instance()->QuestMarkers.ToArray().SelectMany(i => i.MarkerData.ToList())];

@@ -3,7 +3,7 @@
 public static class Enums {
     public enum MovementType {
         Direct,
-        [Requires(Ipc.Navmesh)]
+        [Requires<NavmeshIPC>]
         Pathfind
     }
 
@@ -16,5 +16,7 @@ public static class Enums {
 
     public enum LinkHandlerId : uint {
         RelayLinkPayload,
+        WorldTravelLinkPayload,
+        TimestampLinkPayload,
     }
 }

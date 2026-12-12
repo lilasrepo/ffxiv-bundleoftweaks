@@ -9,7 +9,7 @@
   </PropertyGroup>
 
     <PropertyGroup>
-        <Version>69.21800</Version>
+        <Version>69.21803</Version>
         <LangVersion>preview</LangVersion>
 		<GenerateErrorForMissingTargetingPacks>false</GenerateErrorForMissingTargetingPacks>
 		<RootNamespace>ComplexTweaks</RootNamespace>
@@ -26,7 +26,7 @@
     </PropertyGroup>
 
     <PropertyGroup Condition="'$([System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform($([System.Runtime.InteropServices.OSPlatform]::Linux)))'">
-        <DalamudLibPath>$(MSBuildThisFileDirectory)..\..\..\TC_ok\_dalamud_api13\</DalamudLibPath>
+        <DalamudLibPath>$(MSBuildThisFileDirectory)..\..\..\ref\_dalamud_api13\</DalamudLibPath>
     </PropertyGroup>
 
 	<PropertyGroup Condition="'$(LocalCS)'=='true'">
@@ -34,7 +34,7 @@
 		<Use_Dalamud_FFXIVClientStructs>false</Use_Dalamud_FFXIVClientStructs>
 	</PropertyGroup>
   <PropertyGroup>
-    <DalamudLibPath>$(MSBuildThisFileDirectory)..\..\..\TC_ok\_dalamud_api13\</DalamudLibPath>
+    <DalamudLibPath>$(MSBuildThisFileDirectory)..\..\..\ref\_dalamud_api13\</DalamudLibPath>
   </PropertyGroup>
 
 	
@@ -62,6 +62,25 @@
         <ProjectReference Include="..\clib\clib.csproj" />
 		<ProjectReference Include="..\InteropSourceGenerators\InteropSourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     </ItemGroup>
+
+    <Target Name="PackSdk" AfterTargets="Build">
+        <PropertyGroup>
+            <_SdkStage>$(IntermediateOutputPath)sdk\</_SdkStage>
+            <_SdkAnalyzers>$(_SdkStage)analyzers\</_SdkAnalyzers>
+            <_GeneratorDir>$(MSBuildThisFileDirectory)..\InteropSourceGenerators\bin\$(Configuration)\netstandard2.0\</_GeneratorDir>
+            <_LanguageExt>$(NuGetPackageRoot)languageext.core\4.4.7\lib\netstandard2.0\LanguageExt.Core.dll</_LanguageExt>
+            <_LanguageExt Condition="!Exists('$(_LanguageExt)')">$(_GeneratorDir)LanguageExt.Core.dll</_LanguageExt>
+        </PropertyGroup>
+        <RemoveDir Directories="$(_SdkStage)" />
+        <MakeDir Directories="$(_SdkAnalyzers)" />
+        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(_SdkStage)" />
+        <Copy SourceFiles="$(TargetDir)clib.dll" DestinationFolder="$(_SdkStage)" />
+        <Copy SourceFiles="$(_GeneratorDir)InteropSourceGenerator.dll" DestinationFolder="$(_SdkAnalyzers)" />
+        <Copy SourceFiles="$(_LanguageExt)" DestinationFolder="$(_SdkAnalyzers)" />
+        <Copy SourceFiles="@(ReferencePath)" DestinationFolder="$(_SdkStage)" Condition="'%(Filename)' == 'FFXIVClientStructs' or '%(Filename)' == 'InteropGenerator.Runtime'" />
+        <Error Condition="!Exists('$(_SdkStage)FFXIVClientStructs.dll')" Text="Failed to resolve FFXIVClientStructs.dll." />
+        <ZipDirectory SourceDirectory="$(_SdkStage)" DestinationFile="$(TargetDir)sdk.zip" Overwrite="true" />
+    </Target>
   <ItemGroup>
     <PackageReference Include="DalamudPackager" Version="13.1.0" />
   </ItemGroup>

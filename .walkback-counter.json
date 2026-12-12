@@ -1,6 +1,7 @@
 {
   "counts": {
-    "Automaton/Features/InventoryLogger.cs": 1
+    "Automaton/Features/InventoryLogger.cs": 1,
+    "ffxiv_bundledtweaks/packages.lock.json": 1
   },
   "schema_version": 1
 }
