@@ -9,7 +9,7 @@ namespace ComplexTweaks.Tweaks;
 // TODO: add support for this to FFXIVCollectExport
 public unsafe partial class RelicTracker : Tweak {
     public override string Name => "Relic Tracker";
-    public override string Description => "Very simple relic tracker.";
+    public override string Description => TcLoc.T("Very simple relic tracker.");
 
     private List<Family>? _families;
     private Snapshot? _snapshot;
@@ -17,7 +17,7 @@ public unsafe partial class RelicTracker : Tweak {
     protected override void DrawCustomConfig() {
         _families ??= BuildFamilies();
         if (!IClientState.Get().IsLoggedIn) {
-            ImGui.TextColoredWrapped(Colors.Grey, "Log in to see your relic progress.");
+            ImGui.TextColoredWrapped(Colors.Grey, TcLoc.T("Log in to see your relic progress."));
             return;
         }
         if (_snapshot?.ContentId != IPlayerState.Get().ContentId)
@@ -27,17 +27,17 @@ public unsafe partial class RelicTracker : Tweak {
     }
 
     private void DrawProgress(List<Family> families, Snapshot snapshot) {
-        ImGui.DrawSection("Progress");
-        if (ImGui.Button("Refresh")) {
+        ImGui.DrawSection(TcLoc.T("Progress"));
+        if (ImGui.Button(TcLoc.L("Refresh"))) {
             _snapshot = snapshot = GetInvSnapshot();
             if (!CSAchievement.Instance()->IsLoaded())
                 CSAchievement.Instance()->RequestCompletedAchievements();
         }
 
         if (!snapshot.AllaganTools)
-            ImGui.TextColoredWrapped(ImGuiColors.DalamudYellow, "Allagan Tools isn't loaded, so held weapons aren't checked.");
+            ImGui.TextColoredWrapped(ImGuiColors.DalamudYellow, TcLoc.T("Allagan Tools isn't loaded, so held weapons aren't checked."));
         if (!CSAchievement.Instance()->IsLoaded())
-            ImGui.TextColoredWrapped(ImGuiColors.DalamudYellow, "Achievements aren't loaded.");
+            ImGui.TextColoredWrapped(ImGuiColors.DalamudYellow, TcLoc.T("Achievements aren't loaded."));
 
         foreach (var family in families)
             DrawFamily(family, snapshot);
@@ -138,14 +138,14 @@ public unsafe partial class RelicTracker : Tweak {
 
             ImGui.TableNextColumn();
             ImGui.AlignTextToFramePadding();
-            ImGui.TextUnformatted($"{left.Count} left");
+            ImGui.TextUnformatted(TcLoc.T($"{left.Count} left"));
             ImGui.TooltipOnHover(string.Join(", ", left.Select(w => ClassJob.GetRow(w.Job).Abbreviation.ToString())));
 
             ImGui.TableNextColumn();
             var needed = left.SelectMany(w => w.Cells[s].Cost).GroupBy(c => c.Item).Select(g => (Item: g.Key, Count: (uint)g.Sum(c => c.Count))).ToList();
             if (needed.Count == 0) {
                 ImGui.AlignTextToFramePadding();
-                ImGui.TextColored(Colors.Grey, family.StageSteps[s].Count > 0 || left.Any(w => w.Cells[s].IsExchanged) ? "Nothing to hand in" : "Unknown");
+                ImGui.TextColored(Colors.Grey, family.StageSteps[s].Count > 0 || left.Any(w => w.Cells[s].IsExchanged) ? TcLoc.T("Nothing to hand in") : TcLoc.T("Unknown"));
                 continue;
             }
             foreach (var (item, count) in needed) {

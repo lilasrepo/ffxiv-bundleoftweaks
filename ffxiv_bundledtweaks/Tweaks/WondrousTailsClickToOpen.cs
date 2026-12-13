@@ -13,7 +13,7 @@ namespace ComplexTweaks.Tweaks;
 
 internal class WondrousTailsClickToOpen : Tweak {
     public override string Name => "Wondrous Tails Click To Open";
-    public override string Description => "Click on a WT duty to open the duty finder to it. Ctrl+click to queue into the duty semi-smartly.";
+    public override string Description => TcLoc.T("Click on a WT duty to open the duty finder to it. Ctrl+click to queue into the duty semi-smartly.");
 
     private List<ContentFinderCondition> _sheet = null!;
     private unsafe ContentsFinderQueueInfo* QueueInfo => ContentsFinder.Instance()->GetQueueInfo();

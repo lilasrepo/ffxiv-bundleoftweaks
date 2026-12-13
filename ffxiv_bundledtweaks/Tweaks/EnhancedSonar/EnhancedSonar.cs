@@ -21,7 +21,7 @@ public enum HuntReport { Either, Faloop, Sonar }
 [Requires<SonarIPC>, Requires<HuntAlertsIPC>]
 public sealed class EnhancedSonar : Tweak<EnhancedSonarConfiguration> {
     public override string Name => "Enhanced Sonar";
-    public override string Description => "Adds a \"Combined\" tab to Sonar's window that shows Sonar and Faloop hunts in one.";
+    public override string Description => TcLoc.T("Adds a \"Combined\" tab to Sonar's window that shows Sonar and Faloop hunts in one.");
 
     // SonarPlugin.GUI.SonarMainWindow
     private sealed record SonarWindow(
@@ -65,7 +65,7 @@ public sealed class EnhancedSonar : Tweak<EnhancedSonarConfiguration> {
     #region Auto travel
 
     protected override void DrawCustomConfig() {
-        ImGui.DrawSection("Auto Travel Expansions");
+        ImGui.DrawSection(TcLoc.T("Auto Travel Expansions"));
         foreach (var ex in ExVersion.Where(r => r.Name.ToString().Length > 0)) {
             var on = !Config.SkippedExpansions.Contains(ex.RowId);
             if (ImGui.Checkbox($"{ex.Name}##ex{ex.RowId}", ref on)) {
@@ -220,7 +220,7 @@ public sealed class EnhancedSonar : Tweak<EnhancedSonarConfiguration> {
                 ImGui.BeginChild("###SonarTabBarWindow", new Vector2(0, 24) * ImGui.GetIO().FontGlobalScale, false, (ImGuiWindowFlags)64 | (ImGuiWindowFlags)s.TabBarFlags.GetValue(s.Window)!);
                 try {
                     if (ImGui.BeginTabBar("###SonarTabBar")) {
-                        if (ImGui.BeginTabItem(" Combined ###SonarCombinedTab")) {
+                        if (ImGui.BeginTabItem(TcLoc.L(" Combined ###SonarCombinedTab"))) {
                             selected = true;
                             ImGui.EndTabItem();
                         }
@@ -272,13 +272,13 @@ public sealed class EnhancedSonar : Tweak<EnhancedSonarConfiguration> {
         finally {
             if (on) ImGui.PopStyleColor(2);
         }
-        ImGui.TooltipOnHover("While in a city state, auto teleport to fresh s-rank reports.");
+        ImGui.TooltipOnHover(TcLoc.T("While in a city state, auto teleport to fresh s-rank reports."));
     }
 
     private void DrawFeed(SonarWindow s) {
         var hunts = _feed.Alive().OrderByDescending(h => h.Announced != null).ThenByDescending(h => h.Seen).ToList();
         if (hunts.Count == 0) {
-            ImGui.TextDisabled("No S ranks reported");
+            ImGui.TextDisabled(TcLoc.T("No S ranks reported"));
             return;
         }
 

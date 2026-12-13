@@ -31,7 +31,7 @@ public class EnhancedChatMessagesConfiguration {
 
 public partial class EnhancedChatMessages : Tweak<EnhancedChatMessagesConfiguration> {
     public override string Name => "Enhanced Chat Messages";
-    public override string Description => "Various chat message tweaks.";
+    public override string Description => TcLoc.T("Various chat message tweaks.");
 
     public enum MapLinkAction {
         Teleport,

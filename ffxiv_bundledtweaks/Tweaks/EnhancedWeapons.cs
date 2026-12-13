@@ -19,7 +19,7 @@ public class EnhancedWeaponsConfiguration {
 
 public unsafe partial class EnhancedWeapons : Tweak<EnhancedWeaponsConfiguration> {
     public override string Name => "Enhanced Draw/Sheathe";
-    public override string Description => "Various tweaks to drawing and sheathing your weapons.";
+    public override string Description => TcLoc.T("Various tweaks to drawing and sheathing your weapons.");
 
     private enum VfxState : int {
         Off = 5,

@@ -290,7 +290,7 @@ public abstract partial class Tweak // Config / Commands
         if (configFields.Length == 0)
             return;
 
-        ImGui.DrawSection("Configuration");
+        ImGui.DrawSection(TcLoc.T("Configuration"));
 
         foreach (var (field, attr, dependsOn) in configFields) {
             var hasDependency = !string.IsNullOrEmpty(attr.DependsOn);
@@ -407,7 +407,7 @@ public abstract partial class Tweak // Config / Commands
                 if (!commands.TryGetValue(cmd, out var commandInfo))
                     continue;
                 if (!header) {
-                    ImGui.DrawSection("Available Commands");
+                    ImGui.DrawSection(TcLoc.T("Available Commands"));
                     header = true;
                 }
 

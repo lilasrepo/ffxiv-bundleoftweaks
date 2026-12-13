@@ -9,31 +9,31 @@ public class CharacterBlacklistConfigAttribute : BaseConfigAttribute {
     public override void Draw(Tweak tweak, object config, FieldInfo fieldInfo) {
         var value = (List<ulong>)fieldInfo.GetValue(config)!;
 
-        ImGui.DrawSection($"Character Blacklist ({value.Count} excluded)");
+        ImGui.DrawSection(TcLoc.T($"Character Blacklist ({value.Count} excluded)"));
 
         var currentCharacterId = IPlayerState.Get().ContentId;
         var isExcluded = value.Contains(currentCharacterId);
 
         if (!isExcluded) {
-            if (ImGui.IconButton(FontAwesomeIcon.UserMinus, "minus", "Exclude Current Character")) {
+            if (ImGui.IconButton(FontAwesomeIcon.UserMinus, "minus", TcLoc.T("Exclude Current Character"))) {
                 value.Add(currentCharacterId);
                 OnChangeInternal(tweak, fieldInfo);
             }
         }
         else {
-            if (ImGui.IconButton(FontAwesomeIcon.UserPlus, "plus", "Remove Character Exclusion")) {
+            if (ImGui.IconButton(FontAwesomeIcon.UserPlus, "plus", TcLoc.T("Remove Character Exclusion"))) {
                 value.Remove(currentCharacterId);
                 OnChangeInternal(tweak, fieldInfo);
             }
         }
 
         ImGui.SameLine();
-        if (ImGui.IconButton(FontAwesomeIcon.Trash, "trash", "Clear All")) {
+        if (ImGui.IconButton(FontAwesomeIcon.Trash, "trash", TcLoc.T("Clear All"))) {
             value.Clear();
             OnChangeInternal(tweak, fieldInfo);
         }
 
         if (!Description.IsEmpty)
-            ImGui.TextColoredWrapped(Colors.Grey, Description);
+            ImGui.TextColoredWrapped(Colors.Grey, TcLoc.T(Description));
     }
 }

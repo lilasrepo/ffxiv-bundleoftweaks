@@ -21,7 +21,7 @@ public class ClickToMoveConfiguration {
 
 public unsafe partial class ClickToMove : Tweak<ClickToMoveConfiguration> {
     public override string Name => "Click to Move";
-    public override string Description => "Like those other games. Supports clicking on the map.";
+    public override string Description => TcLoc.T("Like those other games. Supports clicking on the map.");
 
     private OverrideMovement movement = null!;
 

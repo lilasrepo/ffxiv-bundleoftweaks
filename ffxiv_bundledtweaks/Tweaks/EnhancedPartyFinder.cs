@@ -26,7 +26,7 @@ public class EnhancedPartyFinderConfig {
 
 public unsafe partial class EnhancedPartyFinder : Tweak<EnhancedPartyFinderConfig> {
     public override string Name => "Enhanced Party Finder";
-    public override string Description => "Tweaks for creating/managing listings";
+    public override string Description => TcLoc.T("Tweaks for creating/managing listings");
 
     public enum Modifier { None, Shift, Ctrl, Alt }
 
@@ -134,16 +134,16 @@ public unsafe partial class EnhancedPartyFinder : Tweak<EnhancedPartyFinderConfi
     protected override void DrawCustomConfig() {
         if (!Config.AutoCreateListing) return;
 
-        ImGui.DrawSection("Auto-Create Preset");
+        ImGui.DrawSection(TcLoc.T("Auto-Create Preset"));
         if (Config.Preset is { } preset && preset.Length != RecruitmentSize + 3) {
             Warning("Struct size changed. Discarding preset.");
             Config.Preset = null;
             ConfigService.Get().Save();
         }
 
-        ImGui.TextColoredWrapped(Colors.Grey, Config.Preset == null ? "No preset saved." : $"Preset: {Describe(Config.Preset)}");
+        ImGui.TextColoredWrapped(Colors.Grey, Config.Preset == null ? TcLoc.T("No preset saved.") : TcLoc.T($"Preset: {Describe(Config.Preset)}"));
         using (ImRaii.Disabled(_lastListing == null)) {
-            if (ImGui.Button("Save last created listing as preset")) {
+            if (ImGui.Button(TcLoc.L("Save last created listing as preset"))) {
                 Config.Preset = _lastListing;
                 ConfigService.Get().Save();
             }
@@ -151,7 +151,7 @@ public unsafe partial class EnhancedPartyFinder : Tweak<EnhancedPartyFinderConfi
 
         if (Config.Preset != null) {
             ImGui.SameLine();
-            if (ImGui.Button("Clear preset")) {
+            if (ImGui.Button(TcLoc.L("Clear preset"))) {
                 Config.Preset = null;
                 ConfigService.Get().Save();
             }

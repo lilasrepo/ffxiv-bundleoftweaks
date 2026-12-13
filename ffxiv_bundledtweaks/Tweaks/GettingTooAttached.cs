@@ -11,7 +11,7 @@ namespace ComplexTweaks.Tweaks;
 
 public partial class GettingTooAttached : Tweak {
     public override string Name => "Getting Too Attached";
-    public override string Description => "Adds a context menu to items to loop through attaching and removing materia for the Getting Too Attached achievement";
+    public override string Description => TcLoc.T("Adds a context menu to items to loop through attaching and removing materia for the Getting Too Attached achievement");
 
     public override void OnEnable() => IContextMenu.Get().OnMenuOpened += OnMenuOpened;
     public override void OnDisable() => IContextMenu.Get().OnMenuOpened -= OnMenuOpened;

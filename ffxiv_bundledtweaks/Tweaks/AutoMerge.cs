@@ -4,7 +4,7 @@ namespace ComplexTweaks.Tweaks;
 
 public class AutoMerge : Tweak {
     public override string Name => "Auto Merge";
-    public override string Description => "Merge incomplete stacks upon opening your inventory.";
+    public override string Description => TcLoc.T("Merge incomplete stacks upon opening your inventory.");
 
     public override void OnEnable() => IAddonLifecycle.Get().RegisterListener(AddonEvent.PostSetup, /* porting-note(api13): AddonEvent.PostShow is API15-only */ ["InventoryExpansion", "InventoryLarge", "Inventory", "AetherBags_MainBags"], OnSetup);
     public override void OnDisable() => IAddonLifecycle.Get().UnregisterListener(OnSetup);

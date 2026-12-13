@@ -14,7 +14,7 @@ public class SimpleCurrencyAlertConfig {
 
 public class SimpleCurrencyAlert : Tweak<SimpleCurrencyAlertConfig> {
     public override string Name => "Simple Currency Alert";
-    public override string Description => "Probably won't reset your config every update. Triggers on zone change.";
+    public override string Description => TcLoc.T("Probably won't reset your config every update. Triggers on zone change.");
 
     public override void OnEnable() => IClientState.Get().TerritoryChanged += OnTerritoryChanged;
     public override void OnDisable() => IClientState.Get().TerritoryChanged -= OnTerritoryChanged;
@@ -41,9 +41,9 @@ public class SimpleCurrencyAlert : Tweak<SimpleCurrencyAlertConfig> {
 
         ImGui.TableNextRow();
         ImGui.TableNextColumn();
-        ImGui.Text("Normal Items");
+        ImGui.Text(TcLoc.T("Normal Items"));
         ImGui.TableNextColumn();
-        ImGui.Text("Rotating Currencies");
+        ImGui.Text(TcLoc.T("Rotating Currencies"));
 
         ImGui.TableNextRow();
         ImGui.TableNextColumn();
@@ -183,7 +183,7 @@ public class SimpleCurrencyAlert : Tweak<SimpleCurrencyAlertConfig> {
         var alerts = Config.Alerts.Where(a => types.Contains(a.Type)).ToList();
 
         if (alerts.Count == 0) {
-            ImGui.TextColored(Colors.Grey3, "No alerts configured");
+            ImGui.TextColored(Colors.Grey3, TcLoc.T("No alerts configured"));
             return;
         }
 
@@ -228,12 +228,12 @@ public class SimpleCurrencyAlert : Tweak<SimpleCurrencyAlertConfig> {
 
             if (ImGuiComponents.IconButton($"##Level", alert.Level == Level.Over ? FontAwesomeIcon.ArrowUp : FontAwesomeIcon.ArrowDown))
                 alert.Level = alert.Level == Level.Over ? Level.Under : Level.Over;
-            ImGui.TooltipOnHover(alert.Level == Level.Over ? "Alert when above threshold" : "Alert when under threshold");
+            ImGui.TooltipOnHover(alert.Level == Level.Over ? TcLoc.T("Alert when above threshold") : TcLoc.T("Alert when under threshold"));
             ImGui.SameLine();
 
             if (ImGuiComponents.IconButton($"##Delete", FontAwesomeIcon.Trash))
                 Config.Alerts.Remove(alert);
-            ImGui.TooltipOnHover("Remove Alert");
+            ImGui.TooltipOnHover(TcLoc.T("Remove Alert"));
         }
     }
 }

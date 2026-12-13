@@ -11,7 +11,7 @@ public class ARQuestingConfiguration {
 [Requires<AutoRetainerIPC>, Requires<LifestreamIPC>, Requires<QuestionableIPC>]
 public class ARQuesting : ARTweak<ARQuestingConfiguration> {
     public override string Name => "AutoRetainer x Questionable";
-    public override string Description => "On CharacterPostProcess, do any seasonal quests that are available.";
+    public override string Description => TcLoc.T("On CharacterPostProcess, do any seasonal quests that are available.");
 
     private List<string> _quests = [];
 

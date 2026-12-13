@@ -14,7 +14,7 @@ public partial class MultiboxTools {
     }
 
     private void DrawDutySection() {
-        ImGui.DrawSection("Duty Start/End");
+        ImGui.DrawSection(TcLoc.T("Duty Start/End"));
 
         DutyCommands draft;
         bool active;
@@ -25,15 +25,15 @@ public partial class MultiboxTools {
 
         DrawDutyEditor(draft);
 
-        if (ImGui.Button("Push"))
+        if (ImGui.Button(TcLoc.L("Push")))
             PushDuty();
         ImGui.SameLine();
-        if (ImGui.Button("Clear"))
+        if (ImGui.Button(TcLoc.L("Clear")))
             ClearDuty();
         if (active) {
             ImGui.SameLine();
             ImGui.AlignTextToFramePadding();
-            ImGui.TextColored(Color.Green, "Active");
+            ImGui.TextColored(Color.Green, TcLoc.T("Active"));
         }
     }
 
@@ -151,14 +151,14 @@ public partial class MultiboxTools {
     };
 
     private static void DrawDutyEditor(DutyCommands config) {
-        ImGui.InputTextWithHint("##DutyStart", "/command", ref config.StartCommand, 512);
-        ImGui.TextColoredWrapped(Colors.Grey, "Command to run when the duty starts.");
+        ImGui.InputTextWithHint("##DutyStart", TcLoc.T("/command"), ref config.StartCommand, 512);
+        ImGui.TextColoredWrapped(Colors.Grey, TcLoc.T("Command to run when the duty starts."));
 
-        ImGui.InputTextWithHint("##DutyEnd", "/command", ref config.EndCommand, 512);
-        ImGui.TextColoredWrapped(Colors.Grey, "Command to run when the duty ends.");
+        ImGui.InputTextWithHint("##DutyEnd", TcLoc.T("/command"), ref config.EndCommand, 512);
+        ImGui.TextColoredWrapped(Colors.Grey, TcLoc.T("Command to run when the duty ends."));
 
-        ImGui.Checkbox("Auto Leave##DutyEnd", ref config.AutoLeaveOnEnd);
+        ImGui.Checkbox(TcLoc.L("Auto Leave##DutyEnd"), ref config.AutoLeaveOnEnd);
         if (config.AutoLeaveOnEnd)
-            ImGui.SliderInt("Leave after (s)##Duty", ref config.TimeToWait, 0, 100);
+            ImGui.SliderInt(TcLoc.L("Leave after (s)##Duty"), ref config.TimeToWait, 0, 100);
     }
 }

@@ -13,7 +13,7 @@ namespace ComplexTweaks.Tweaks;
 
 public class DTRWorldSwitcher : Tweak {
     public override string Name => "Server Bar World Switcher";
-    public override string Description => "Adds a world switcher to the World entry in the server bar.";
+    public override string Description => TcLoc.T("Adds a world switcher to the World entry in the server bar.");
 
     private const NodeFlags ClickableFlags = NodeFlags.Enabled | NodeFlags.HasCollision | NodeFlags.RespondToMouse | NodeFlags.EmitsEvents;
 

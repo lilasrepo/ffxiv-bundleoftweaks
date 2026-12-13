@@ -25,7 +25,7 @@ public class StringListConfigAttribute : BaseConfigAttribute {
         }
 
         if (value is ICollection<string> items && items.Count > 0) {
-            ImGui.DrawSection("Items");
+            ImGui.DrawSection(TcLoc.T("Items"));
             foreach (var item in items.ToList()) {
                 ImGui.TextV(item);
                 ImGui.SameLine();
@@ -37,6 +37,6 @@ public class StringListConfigAttribute : BaseConfigAttribute {
         }
 
         if (!Description.IsEmpty)
-            ImGui.TextColoredWrapped(Colors.Grey, Description);
+            ImGui.TextColoredWrapped(Colors.Grey, TcLoc.T(Description));
     }
 }

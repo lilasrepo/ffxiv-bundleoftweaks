@@ -12,7 +12,7 @@ namespace ComplexTweaks;
 // LoadAsync did and starts tweak initialisation without blocking the loader; Dispose blocks on
 // clib's async disposal (CLibMain.Dispose awaits Svc.DisposeAsync).
 public sealed class Plugin : IDalamudPlugin {
-    public Plugin(IDalamudPluginInterface dalamud) {
+    public Plugin(IDalamudPluginInterface dalamud) { TcLoc.Pi = dalamud;
         CLibMain.Init(dalamud, this, CLibModule.Automation);
 
         ICommandManager.Get().AddHandler("/cbt", new(OnCommand) { HelpMessage = $"Opens the {dalamud.Manifest.Name} menu" });

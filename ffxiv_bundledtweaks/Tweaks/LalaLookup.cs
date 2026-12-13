@@ -13,7 +13,7 @@ public class AchvLookupConfig {
 
 public class LalaLookup : Tweak<AchvLookupConfig> {
     public override string Name => "Achievement Profile Lookup";
-    public override string Description => "Adds a context menu entry to lookup a character on lalachievements or ffxivcollect";
+    public override string Description => TcLoc.T("Adds a context menu entry to lookup a character on lalachievements or ffxivcollect");
 
     private LodestoneClient _client = null!;
 

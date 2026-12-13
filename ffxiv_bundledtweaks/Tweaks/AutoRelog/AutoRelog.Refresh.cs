@@ -101,23 +101,23 @@ public partial class AutoRelog {
     protected override void DrawCustomConfig() {
         if (!_autoRefreshBlocked && _refreshStatus.Length is 0) return;
 
-        ImGui.DrawSection("Login Token");
+        ImGui.DrawSection(TcLoc.T("Login Token"));
         if (_autoRefreshBlocked)
-            ImGui.TextColoredWrapped(ImGuiColors.DalamudRed, "Automatic refresh is off because the last login was rejected. Check the password saved in XIVLauncher.");
+            ImGui.TextColoredWrapped(ImGuiColors.DalamudRed, TcLoc.T("Automatic refresh is off because the last login was rejected. Check the password saved in XIVLauncher."));
         if (_refreshStatus.Length > 0)
             ImGui.TextWrapped(_refreshStatus);
     }
 
     protected override unsafe void DrawDebugConfig() {
-        ImGui.DrawSection("Login Token Debug");
+        ImGui.DrawSection(TcLoc.T("Login Token Debug"));
 
-        if (ImGui.Button("Invalidate"))
+        if (ImGui.Button(TcLoc.L("Invalidate")))
             AgentLobby.Instance()->GameSession.SetString("invalid");
 
         ImGui.SameLine();
 
         using (ImRaii.Disabled(_refreshRunning || _lifetime == null)) {
-            if (ImGui.Button("Refresh"))
+            if (ImGui.Button(TcLoc.L("Refresh")))
                 StartManualRefresh(_lifetime!.Token);
         }
     }

@@ -5,7 +5,7 @@ namespace ComplexTweaks.Tweaks;
 
 public partial class WindowCharacterName : Tweak {
     public override string Name => "Window Character Name";
-    public override string Description => "Adds CharacterName@World to the window title.";
+    public override string Description => TcLoc.T("Adds CharacterName@World to the window title.");
 
     private const string DefaultTitle = "FINAL FANTASY XIV";
     private IntPtr _handle;

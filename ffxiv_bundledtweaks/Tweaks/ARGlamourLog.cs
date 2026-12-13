@@ -9,7 +9,7 @@ namespace ComplexTweaks.Tweaks;
 [Requires<AutoRetainerIPC>, Requires<LifestreamIPC>, Requires<GlamourLogIPC>]
 public class ARGlamourLog : ARTweak {
     public override string Name => "AutoRetainer x GlamourLog";
-    public override string Description => "On CharacterPostProcess, go to the inn and store any outfit pieces.";
+    public override string Description => TcLoc.T("On CharacterPostProcess, go to the inn and store any outfit pieces.");
 
     private GlamourLogStoreTargets _targets;
 

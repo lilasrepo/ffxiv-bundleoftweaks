@@ -13,7 +13,7 @@ public class EnhancedLoginLogoutConfig {
 public partial class EnhancedLoginLogout : Tweak<EnhancedLoginLogoutConfig> {
     // TODO: hook logout and run commands then too
     public override string Name => "Enhanced Login";
-    public override string Description => "Additional options when logging in.";
+    public override string Description => TcLoc.T("Additional options when logging in.");
 
     public class CharacterCommands {
         public ulong CID;
@@ -23,10 +23,10 @@ public partial class EnhancedLoginLogout : Tweak<EnhancedLoginLogoutConfig> {
     }
 
     protected override void DrawCustomConfig() {
-        ImGui.DrawSection("Login Commands");
+        ImGui.DrawSection(TcLoc.T("Login Commands"));
 
         if (AutoRetainerIPC.Get().IsLoaded)
-            ImGui.Checkbox("Run Commands if AutoRetainer is active", ref Config.RunCommandsWhenARIsActive);
+            ImGui.Checkbox(TcLoc.L("Run Commands if AutoRetainer is active"), ref Config.RunCommandsWhenARIsActive);
 
         if (Config.Chars.All(c => c.CID != 0)) {
             Config.Chars.Add(new CharacterCommands {

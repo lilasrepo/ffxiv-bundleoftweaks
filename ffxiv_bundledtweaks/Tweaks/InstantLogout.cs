@@ -9,7 +9,7 @@ namespace ComplexTweaks.Tweaks;
 
 public unsafe partial class InstantLogout : Tweak {
     public override string Name => "Instant Logout";
-    public override string Description => "Skips the 20 second countdown when logging out outside of a sanctuary. Skips inside duties.";
+    public override string Description => TcLoc.T("Skips the 20 second countdown when logging out outside of a sanctuary. Skips inside duties.");
 
     [AddressHook<ShellCommandModule>(nameof(ShellCommandModule.MemberFunctionPointers.ExecuteCommandInner))]
     private void ExecuteCommandInner(ShellCommandModule* commandModule, Utf8String* rawMessage, UIModule* uiModule) {

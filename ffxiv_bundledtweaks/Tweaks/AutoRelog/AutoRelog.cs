@@ -12,7 +12,7 @@ namespace ComplexTweaks.Tweaks;
 
 public partial class AutoRelog : Tweak {
     public override string Name => "Auto Relog";
-    public override string Description => "Logs back in to your last character after a disconnect.";
+    public override string Description => TcLoc.T("Logs back in to your last character after a disconnect.");
 
     private const int MaxAttempts = 100;
     private const int RetryDelayMs = 3000;

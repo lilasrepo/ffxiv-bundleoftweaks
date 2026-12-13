@@ -6,8 +6,8 @@ namespace ComplexTweaks.Tweaks;
 
 internal class AutoQueue : Tweak {
     public override string Name => "Auto Queue";
-    public override string Description => "Auto queue into a pre-checked duty (on zone change).\n" +
-        "If in a party, waits for all players to be in the overworld, and either targetable or in another zone from you.";
+    public override string Description => TcLoc.T("Auto queue into a pre-checked duty (on zone change).\n" +
+        "If in a party, waits for all players to be in the overworld, and either targetable or in another zone from you.");
 
     public override void OnEnable() => IClientState.Get().TerritoryChanged += OnTerritoryChanged;
     public override void OnDisable() => IClientState.Get().TerritoryChanged -= OnTerritoryChanged;

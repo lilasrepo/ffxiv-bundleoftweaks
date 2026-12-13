@@ -24,7 +24,7 @@ public class FateToolKitWindow(FateToolKit tweak) : MinimisableWindow($"Fate Tra
             .Push(ImGuiCol.ButtonHovered, tweak.Running ? (uint)Colors.NegativeHover : (uint)Colors.PositiveHover)
             .Push(ImGuiCol.ButtonActive, tweak.Running ? (uint)Colors.NegativeActive : (uint)Colors.PositiveActive)) {
 
-            if (ImGui.Button(tweak.Running ? (tweak.PendingStopWhenSafe ? "Stopping" : "Stop") : "Start")) {
+            if (ImGui.Button(tweak.Running ? (tweak.PendingStopWhenSafe ? "Stopping" : "Stop") : TcLoc.L("Start"))) {
                 if (tweak.Running) {
                     if (ImGui.GetIO().KeyCtrl) {
                         tweak.PendingStopWhenSafe = true;
@@ -38,7 +38,7 @@ public class FateToolKitWindow(FateToolKit tweak) : MinimisableWindow($"Fate Tra
                     tweak.ToggleRunning();
                 }
             }
-            ImGui.TooltipOnHover(tweak.Running, $"Stop. Ctrl+{SeIconChar.MouseLeftClick.ToIconString()} soft stop");
+            ImGui.TooltipOnHover(tweak.Running, TcLoc.T($"Stop. Ctrl+{SeIconChar.MouseLeftClick.ToIconString()} soft stop"));
 
             ImGui.SameLine();
             DrawHeaderChip(
@@ -90,11 +90,11 @@ public class FateToolKitWindow(FateToolKit tweak) : MinimisableWindow($"Fate Tra
                 }
             }
             if (tweak.ModeSuppliesSwapZones)
-                ImGui.TooltipOnHover(ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled), "Zone list is defined by the current grind mode. Switch to None to select zones manually.");
+                ImGui.TooltipOnHover(ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled), TcLoc.T("Zone list is defined by the current grind mode. Switch to None to select zones manually."));
             else if (tweak.HasSelectedSwapZones)
-                ImGui.TooltipOnHover($"Swap Zones: {tweak.SelectedSwapZones.Count}");
+                ImGui.TooltipOnHover(TcLoc.T($"Swap Zones: {tweak.SelectedSwapZones.Count}"));
             else
-                ImGui.TooltipOnHover("Swap Zones (uses default swap behaviour if none selected)");
+                ImGui.TooltipOnHover(TcLoc.T("Swap Zones (uses default swap behaviour if none selected)"));
 
             if (minimised) {
                 MinimisedContentWidth = Math.Max(400, leftContentRight - ImGui.GetWindowPos().X + leftRightGap + rightButtonWidth + style.WindowPadding.X * 2);
@@ -107,7 +107,7 @@ public class FateToolKitWindow(FateToolKit tweak) : MinimisableWindow($"Fate Tra
         ImGui.SpacedSeparator();
 
         if (tweak.GetOrderedFates().ToList() is not { Count: > 0 } fates) {
-            ImGui.TextColored(new Vector4(0.7f, 0.7f, 0.7f, 1f), "No fates match the current filters.");
+            ImGui.TextColored(new Vector4(0.7f, 0.7f, 0.7f, 1f), TcLoc.T("No fates match the current filters."));
             return;
         }
 
@@ -171,7 +171,7 @@ public class FateToolKitWindow(FateToolKit tweak) : MinimisableWindow($"Fate Tra
     private void DrawModeButton() {
         if (ImGuiComponents.IconButton("###GrindMode", FontAwesomeIcon.List))
             ImGui.OpenPopup("###GrindModePopup");
-        ImGui.TooltipOnHover($"Grind mode: {tweak.GetCurrentMode().DisplayName}\nEXPERIMENTAL (didn't get to test non-gemstones)");
+        ImGui.TooltipOnHover(TcLoc.T($"Grind mode: {tweak.GetCurrentMode().DisplayName}\nEXPERIMENTAL (didn't get to test non-gemstones)"));
 
         using var popup = ImRaii.Popup("###GrindModePopup");
         if (popup) {

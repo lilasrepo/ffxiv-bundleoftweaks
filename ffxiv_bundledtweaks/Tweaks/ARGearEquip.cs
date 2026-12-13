@@ -8,7 +8,7 @@ namespace ComplexTweaks.Tweaks;
 [Requires<AutoRetainerIPC>]
 public class ARGearEquip : ARTweak {
     public override string Name => "Auto Retainer Gear Equip";
-    public override string Description => "On CharacterPostProcess, equip recommended gear and update the current gearset if needed.";
+    public override string Description => TcLoc.T("On CharacterPostProcess, equip recommended gear and update the current gearset if needed.");
 
     public override unsafe void OnCharacterPostProcessStep() {
         var mod = RecommendEquipModule.Instance();

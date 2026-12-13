@@ -11,7 +11,7 @@ public class BoolConfigAttribute : BaseConfigAttribute {
     public override void Draw(Tweak tweak, object config, FieldInfo fieldInfo) {
         var value = (bool)fieldInfo.GetValue(config)!;
         _meta ??= BuildMeta(tweak, fieldInfo);
-        var (label, desc, required) = _meta.Value;
+        var (label, desc, required) = _meta.Value; label = TcLoc.T(label); desc = desc == null ? null : TcLoc.T(desc);
         var missingIpcs = required.Length == 0 ? required : [.. required.Where(r => !r.IsLoaded)];
 
         if (missingIpcs.Length > 0 && !value) {

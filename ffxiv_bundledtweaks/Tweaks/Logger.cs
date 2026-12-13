@@ -10,7 +10,7 @@ namespace ComplexTweaks.Tweaks;
 #if DEBUG
 public unsafe partial class DebugLogging : Tweak {
     public override string Name => "Logger";
-    public override string Description => "It just logs random hooks.";
+    public override string Description => TcLoc.T("It just logs random hooks.");
 
     private readonly uint[] _blacklist = [1, 3, 4, 31, 32, 96, 97, 98, 99, 101, 104, 105, 106, 110, 142, 144, 148, 1003, 1005, 1006, 1007, 1008]; // these are checked every frame
 

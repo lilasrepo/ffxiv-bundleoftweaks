@@ -7,7 +7,7 @@ namespace ComplexTweaks.Tweaks;
 
 public unsafe partial class AutoBusy : Tweak {
     public override string Name => "Auto Busy";
-    public override string Description => "Toggles busy while you're teleporting.";
+    public override string Description => TcLoc.T("Toggles busy while you're teleporting.");
 
     [AddressHook<ActionManager>(nameof(ActionManager.MemberFunctionPointers.UseAction))]
     private bool UseAction(ActionManager* self, ActionType actionType, uint actionId, ulong targetId, uint extraParam, ActionManager.UseActionMode mode, uint comboRouteId, bool* outOptAreaTargeted) {

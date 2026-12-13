@@ -14,7 +14,7 @@ public class AchievementTrackerConfiguration {
 
 public unsafe partial class AchievementTracker : Tweak<AchievementTrackerConfiguration, AchievementTrackerWindow> {
     public override string Name => "Achievement Tracker";
-    public override string Description => "Adds an achievement tracker";
+    public override string Description => TcLoc.T("Adds an achievement tracker");
 
     public class Achv {
         public uint ID;
@@ -81,11 +81,11 @@ public class AchievementTrackerWindow(AchievementTracker tweak) : Window($"Achie
         using var combo = ImRaii.Combo("###AchievementSelect", preview);
         if (!combo) return;
 
-        ImGui.Text("Search");
+        ImGui.Text(TcLoc.T("Search"));
         ImGui.SameLine();
         ImGui.InputText("###AchievementSearch", ref _search, 100);
 
-        if (ImGui.Selectable("(None)", selectedAchievement == null))
+        if (ImGui.Selectable(TcLoc.L("(None)"), selectedAchievement == null))
             selectedAchievement = null;
 
         var tracked = tweak.Config.Achievements.Select(a => a.ID).ToHashSet();
@@ -176,7 +176,7 @@ public class AchievementTrackerWindow(AchievementTracker tweak) : Window($"Achie
                     tweak.Config.Achievements.Insert(insertIndex, dragged);
                 });
 
-                ImGui.TooltipOnHover($"[{achv.Points}pts] {achv.Description}\nDrag to reorder\nRight-click for options");
+                ImGui.TooltipOnHover(TcLoc.T($"[{achv.Points}pts] {achv.Description}\nDrag to reorder\nRight-click for options"));
             }
 
             DrawContextMenu(achv, originalIndex);
@@ -211,13 +211,13 @@ public class AchievementTrackerWindow(AchievementTracker tweak) : Window($"Achie
         if (!popup)
             return;
 
-        if (ImGui.Selectable("Remove")) {
+        if (ImGui.Selectable(TcLoc.L("Remove"))) {
             tweak.Config.Achievements.Remove(achv);
             return;
         }
 
         ImGui.Separator();
-        ImGui.TextV("Category");
+        ImGui.TextV(TcLoc.T("Category"));
         ImGui.SameLine();
         ImGui.SetNextItemWidth(150f.Scaled());
 
@@ -235,7 +235,7 @@ public class AchievementTrackerWindow(AchievementTracker tweak) : Window($"Achie
 
         if (existingCategories.Count > 0) {
             ImGui.Spacing();
-            ImGui.Text("Existing categories");
+            ImGui.Text(TcLoc.T("Existing categories"));
             foreach (var existing in existingCategories) {
                 if (ImGui.Selectable(existing, existing.Equals(achv.Category, StringComparison.CurrentCultureIgnoreCase))) {
                     achv.Category = existing;
@@ -245,7 +245,7 @@ public class AchievementTrackerWindow(AchievementTracker tweak) : Window($"Achie
 
         if (!string.IsNullOrWhiteSpace(achv.Category)) {
             ImGui.Spacing();
-            if (ImGui.Selectable("Clear category")) {
+            if (ImGui.Selectable(TcLoc.L("Clear category"))) {
                 tweak.Config.Achievements
                     .Where(a => !string.IsNullOrWhiteSpace(a.Category) && category.EqualsIgnoreCase(a.Category))
                     .ForEach(a => a.Category = string.Empty);

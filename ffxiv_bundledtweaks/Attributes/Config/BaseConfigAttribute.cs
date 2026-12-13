@@ -23,7 +23,7 @@ public abstract class BaseConfigAttribute : Attribute {
     public abstract void Draw(Tweak tweak, object config, FieldInfo fieldInfo);
 
     private string? _fieldLabel;
-    protected string FieldLabel(FieldInfo fieldInfo) => _fieldLabel ??= fieldInfo.Name.SplitWords();
+    protected string FieldLabel(FieldInfo fieldInfo) => TcLoc.T(_fieldLabel ??= fieldInfo.Name.SplitWords());
 
     protected static void OnChangeInternal(Tweak tweak, FieldInfo fieldInfo) => tweak.OnConfigChangeInternal(fieldInfo.Name);
 
@@ -72,7 +72,7 @@ public abstract class BaseConfigAttribute : Attribute {
         ImGui.Icon(60074, 24);
 
         using var warningIndent = ImGui.ConfigIndent();
-        ImGui.TextV(Colors.Grey2, $"Missing {missingIpcs.Length} of the required plugins for this option to work:");
+        ImGui.TextV(Colors.Grey2, TcLoc.T($"Missing {missingIpcs.Length} of the required plugins for this option to work:"));
         foreach (var entry in missingIpcs) {
             ImGui.TextColoredWrapped(Colors.Grey2, entry.Repo == null ? entry.Name : $"{entry.Name}:");
             if (entry.Repo != null) {

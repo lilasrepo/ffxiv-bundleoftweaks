@@ -15,7 +15,7 @@ public class MultiboxToolsConfig {
 
 public partial class MultiboxTools : Tweak<MultiboxToolsConfig> {
     public override string Name => "Multibox Tools";
-    public override string Description => "Connect to other local CBT instances and manage them.";
+    public override string Description => TcLoc.T("Connect to other local CBT instances and manage them.");
 
     private readonly int _sessionId = Random.Shared.Next(1, int.MaxValue);
     private readonly Lock _lock = new();
@@ -87,33 +87,33 @@ public partial class MultiboxTools : Tweak<MultiboxToolsConfig> {
         _drawPeers = GetPeers();
         var hasPeers = _drawPeers.Count > 0;
 
-        ImGui.DrawSection("Connection");
+        ImGui.DrawSection(TcLoc.T("Connection"));
 
         var actAsHub = Config.ActAsHub;
-        if (ImGui.Checkbox("Act as Hub", ref actAsHub)) {
+        if (ImGui.Checkbox(TcLoc.L("Act as Hub"), ref actAsHub)) {
             Config.ActAsHub = actAsHub;
             StartNetwork();
         }
-        ImGuiComponents.HelpMarker("Enable on exactly one instance. Other instances on this PC connect on their own.");
+        ImGuiComponents.HelpMarker(TcLoc.T("Enable on exactly one instance. Other instances on this PC connect on their own."));
 
         var allowNetwork = Config.AllowNetwork;
-        if (ImGui.Checkbox("Allow Network", ref allowNetwork)) {
+        if (ImGui.Checkbox(TcLoc.L("Allow Network"), ref allowNetwork)) {
             Config.AllowNetwork = allowNetwork;
             SetLanEnabled(allowNetwork);
         }
-        ImGuiComponents.HelpMarker("Opens a LAN connection and allows other CBT instances on other PCs in the local network to connect.");
+        ImGuiComponents.HelpMarker(TcLoc.T("Opens a LAN connection and allows other CBT instances on other PCs in the local network to connect."));
 
-        ImGui.DrawSection("Connected Clients");
+        ImGui.DrawSection(TcLoc.T("Connected Clients"));
 
         var iconBtnSize = GetIconButtonSize();
         var spacing = ImGui.GetStyle().ItemSpacing.X;
 
         ImGui.SetNextItemWidth(ImGui.GetContentRegionAvail().X - iconBtnSize.X * 2 - spacing * 2);
-        if (ImGui.InputTextWithHint("##MultiboxCommand", "/li inn", ref _commandInput, 512, ImGuiInputTextFlags.EnterReturnsTrue))
+        if (ImGui.InputTextWithHint("##MultiboxCommand", TcLoc.T("/li inn"), ref _commandInput, 512, ImGuiInputTextFlags.EnterReturnsTrue))
             SendCommand(null, _commandInput, remember: true);
 
         ImGui.SameLine();
-        if (ImGui.IconButton(FontAwesomeIcon.Share, "broadcast", "Broadcast command to all\nShift-click to include this client", disabled: !hasPeers))
+        if (ImGui.IconButton(FontAwesomeIcon.Share, "broadcast", TcLoc.T("Broadcast command to all\nShift-click to include this client"), disabled: !hasPeers))
             SendCommand(null, _commandInput, remember: true, includeSelf: ImGui.GetIO().KeyShift);
 
         ImGui.SameLine();
@@ -129,7 +129,7 @@ public partial class MultiboxTools : Tweak<MultiboxToolsConfig> {
     }
 
     private void DrawCommandHistory() {
-        if (ImGui.IconButton(FontAwesomeIcon.History, "cmdHistory", "Recent commands", disabled: _commandHistory.Count == 0))
+        if (ImGui.IconButton(FontAwesomeIcon.History, "cmdHistory", TcLoc.T("Recent commands"), disabled: _commandHistory.Count == 0))
             ImGui.OpenPopup("##MultiboxCommandHistory");
 
         using var popup = ImRaii.Popup("##MultiboxCommandHistory");

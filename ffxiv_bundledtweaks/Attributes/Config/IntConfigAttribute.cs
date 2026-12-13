@@ -25,6 +25,6 @@ public class IntConfigAttribute : BaseConfigAttribute {
         TryReset(tweak, config, fieldInfo);
 
         if (!Description.IsEmpty)
-            ImGui.TextColoredWrapped(Colors.Grey, Description);
+            ImGui.TextColoredWrapped(Colors.Grey, TcLoc.T(Description));
     }
 }

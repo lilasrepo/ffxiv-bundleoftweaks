@@ -39,6 +39,6 @@ public class StringConfigAttribute : BaseConfigAttribute {
         }
 
         if (!Description.IsEmpty)
-            ImGui.TextColoredWrapped(Colors.Grey, Description);
+            ImGui.TextColoredWrapped(Colors.Grey, TcLoc.T(Description));
     }
 }

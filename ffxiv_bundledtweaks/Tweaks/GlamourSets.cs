@@ -22,7 +22,7 @@ public class GlamourSetsTrackerConfiguration {
 
 public class GlamourSets : Tweak<GlamourSetsTrackerConfiguration, GlamourSetsTrackerUI> {
     public override string Name => "Glamour Sets Tracker";
-    public override string Description => "A tracking window for glamour sets";
+    public override string Description => TcLoc.T("A tracking window for glamour sets");
 
     [CommandHandler("/glamoursets", "Toggle the Glamour Sets Tracker window")]
     internal void OnCommand(string _, string __) => Window<GlamourSetsTrackerUI>()?.Toggle();
@@ -107,7 +107,7 @@ public unsafe class GlamourSetsTrackerUI : Window
         var agent = ItemFinderModule.Instance();
         if (agent is null)
         {
-            ImGui.Text("You are not logged in.");
+            ImGui.Text(TcLoc.T("You are not logged in."));
             return;
         }
 
@@ -127,11 +127,11 @@ public unsafe class GlamourSetsTrackerUI : Window
         }
 
         var ownedSets = _glamourSets.Where(x => agent->GlamourDresserItemIds.Contains(x.ItemId)).ToList();
-        ImGui.Text($"Complete Sets: {ownedSets.Count} / {_glamourSets.Count(x => x.SetType != ESetType.Unobtainable || ownedSets.Contains(x))}");
-        ImGui.Text($"Space saved: {ownedSets.Sum(x => x.Items.Count - 1)} items");
+        ImGui.Text(TcLoc.T($"Complete Sets: {ownedSets.Count} / {_glamourSets.Count(x => x.SetType != ESetType.Unobtainable || ownedSets.Contains(x))}"));
+        ImGui.Text(TcLoc.T($"Space saved: {ownedSets.Sum(x => x.Items.Count - 1)} items"));
 
         var missingOnly = _tweak.Config.ShowOnlyMissing;
-        if (ImGui.Checkbox("Show missing only", ref missingOnly))
+        if (ImGui.Checkbox(TcLoc.L("Show missing only"), ref missingOnly))
             _tweak.Config.ShowOnlyMissing = missingOnly;
 
         ImGui.Separator();
@@ -177,11 +177,11 @@ public unsafe class GlamourSetsTrackerUI : Window
 
         var ownedItems = GetOwnedItems();
         DrawMissingItemHeader(glamourSets, ESetType.Special, ownedSets, ownedItems);
-        if (ImGui.CollapsingHeader("Eternal Bonding"))
+        if (ImGui.CollapsingHeader(TcLoc.L("Eternal Bonding")))
             DrawSetRange(glamourSets.Where(x => EternalBondingSets.Contains(x.ItemId)).ToList(), ownedSets, ownedItems);
-        if (ImGui.CollapsingHeader("Makai Sets (MGP)"))
+        if (ImGui.CollapsingHeader(TcLoc.L("Makai Sets (MGP)")))
             DrawSetRange(glamourSets.Where(x => MgpMakaiSets.Contains(x.ItemId)).ToList(), ownedSets, ownedItems);
-        if (ImGui.CollapsingHeader("Rathalos Sets (undyed)"))
+        if (ImGui.CollapsingHeader(TcLoc.L("Rathalos Sets (undyed)")))
             DrawSetRange(glamourSets.Where(x => UndyedRathalosSets.Contains(x.ItemId)).ToList(), ownedSets, ownedItems);
     }
 
@@ -191,13 +191,13 @@ public unsafe class GlamourSetsTrackerUI : Window
         var missingItems = glamourSets.Except(ownedSets).SelectMany(x => x.Items).Where(x => !ownedItems.Contains(x.ItemId)).ToList();
         if (setType == ESetType.PvP)
         {
-            ImGui.Text($"Wolf Marks: {_ownedCurrencies.GetValueOrDefault(ItemWolfMarks):N0} / {missingItems.Where(x => x is { ShopItem.CostItemId: ItemWolfMarks }).Sum(x => x.ShopItem!.CostQuantity):N0}");
-            ImGui.Text($"Trophy Crystals: {_ownedCurrencies.GetValueOrDefault(ItemTrophyCrystals):N0} / {missingItems.Where(x => x is { ShopItem.CostItemId: ItemTrophyCrystals }).Sum(x => x.ShopItem!.CostQuantity):N0}");
+            ImGui.Text(TcLoc.T($"Wolf Marks: {_ownedCurrencies.GetValueOrDefault(ItemWolfMarks):N0} / {missingItems.Where(x => x is { ShopItem.CostItemId: ItemWolfMarks }).Sum(x => x.ShopItem!.CostQuantity):N0}"));
+            ImGui.Text(TcLoc.T($"Trophy Crystals: {_ownedCurrencies.GetValueOrDefault(ItemTrophyCrystals):N0} / {missingItems.Where(x => x is { ShopItem.CostItemId: ItemTrophyCrystals }).Sum(x => x.ShopItem!.CostQuantity):N0}"));
             ImGui.Separator();
         }
         else if (setType is ESetType.MGP or ESetType.Special)
         {
-            ImGui.Text($"MGP: {_ownedCurrencies.GetValueOrDefault(ItemMgp):N0} / {missingItems.Where(x => x is { ShopItem.CostItemId: ItemMgp }).Sum(x => x.ShopItem!.CostQuantity):N0}");
+            ImGui.Text(TcLoc.T($"MGP: {_ownedCurrencies.GetValueOrDefault(ItemMgp):N0} / {missingItems.Where(x => x is { ShopItem.CostItemId: ItemMgp }).Sum(x => x.ShopItem!.CostQuantity):N0}"));
             ImGui.Separator();
         }
         else if (setType == ESetType.AlliedSociety)
@@ -218,9 +218,9 @@ public unsafe class GlamourSetsTrackerUI : Window
             {
                 var ownedCount = glamourSet.Items.Count(x => ownedItems.Contains(x.ItemId));
                 if (ownedCount == glamourSet.Items.Count)
-                    ImGui.TextColored(ImGuiColors.ParsedBlue, $"{glamourSet.Name} (Can be completed)");
+                    ImGui.TextColored(ImGuiColors.ParsedBlue, TcLoc.T($"{glamourSet.Name} (Can be completed)"));
                 else if (CanAffordAllMissingGearPieces(glamourSet, ownedItems))
-                    ImGui.TextColored(ImGuiColors.DalamudViolet, $"{glamourSet.Name} (Can afford)");
+                    ImGui.TextColored(ImGuiColors.DalamudViolet, TcLoc.T($"{glamourSet.Name} (Can afford)"));
                 else if (ownedCount > 0)
                     ImGui.TextColored(ImGuiColors.DalamudYellow, glamourSet.Name);
                 else
@@ -233,7 +233,7 @@ public unsafe class GlamourSetsTrackerUI : Window
                         if (ownedItems.Contains(item.ItemId))
                             ImGui.TextColored(ImGuiColors.ParsedGreen, item.Name);
                         else if (item.ShopItem is { } shopItem)
-                            ImGui.Text($"{item.Name} ({shopItem.CostQuantity:N0}x {shopItem.CostName})");
+                            ImGui.Text(TcLoc.T($"{item.Name} ({shopItem.CostQuantity:N0}x {shopItem.CostName})"));
                         else
                             ImGui.Text(item.Name);
 

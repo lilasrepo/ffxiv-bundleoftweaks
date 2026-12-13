@@ -22,39 +22,39 @@ public class GMAlertConfiguration {
 
 public partial class GMAlert : Tweak<GMAlertConfiguration> {
     public override string Name => "GM Alert";
-    public override string Description => "Various alerts for when a GM is nearby.";
+    public override string Description => TcLoc.T("Various alerts for when a GM is nearby.");
 
     private string _cmd = string.Empty;
     public override void DrawConfig() {
-        ImGui.DrawSection("Upon GM Appearance");
+        ImGui.DrawSection(TcLoc.T("Upon GM Appearance"));
 
-        ImGui.Checkbox("Send Toast Alert", ref Config.Toast);
-        ImGui.Checkbox("Send Chat Alert", ref Config.ChatMessage);
-        ImGui.Checkbox("Send Sound Alert", ref Config.Sound);
+        ImGui.Checkbox(TcLoc.L("Send Toast Alert"), ref Config.Toast);
+        ImGui.Checkbox(TcLoc.L("Send Chat Alert"), ref Config.ChatMessage);
+        ImGui.Checkbox(TcLoc.L("Send Sound Alert"), ref Config.Sound);
         if (Config.Sound) {
             ImGui.SameLine();
-            if (ImGui.IconButton(FontAwesomeIcon.Music, "##SoundPreview", "Preview Beeps"))
+            if (ImGui.IconButton(FontAwesomeIcon.Music, "##SoundPreview", TcLoc.T("Preview Beeps")))
                 for (var i = 0; i < Config.BeepCount; i++)
                     Task.Run(() => Console.Beep(Config.BeepFrequency, Config.BeepDuration));
 
             ImGui.Indent();
-            ImGui.SliderInt("Beep Count", ref Config.BeepCount, 1, 100);
+            ImGui.SliderInt(TcLoc.L("Beep Count"), ref Config.BeepCount, 1, 100);
             ImGui.SameLine();
             ImGui.ResetButton(ref Config.BeepCount, 3);
 
-            ImGui.SliderInt("Beep Duration", ref Config.BeepDuration, 1, 1000);
+            ImGui.SliderInt(TcLoc.L("Beep Duration"), ref Config.BeepDuration, 1, 1000);
             ImGui.SameLine();
             ImGui.ResetButton(ref Config.BeepDuration, 250);
 
-            ImGui.SliderInt("Beep Frequency", ref Config.BeepFrequency, 100, 5000);
+            ImGui.SliderInt(TcLoc.L("Beep Frequency"), ref Config.BeepFrequency, 100, 5000);
             ImGui.SameLine();
             ImGui.ResetButton(ref Config.BeepFrequency, 900);
             ImGui.Unindent();
         }
 
-        ImGui.Checkbox("Kill Game", ref Config.KillGame);
+        ImGui.Checkbox(TcLoc.L("Kill Game"), ref Config.KillGame);
 
-        ImGui.TextColoredWrapped(Color.Gold, "Execute Commands");
+        ImGui.TextColoredWrapped(Color.Gold, TcLoc.T("Execute Commands"));
         if (ImGui.InputText($"##Commands", ref _cmd, 50, ImGuiInputTextFlags.EnterReturnsTrue))
             Config.Commands.Add(_cmd.StartsWith('/') ? _cmd : $"/{_cmd}");
 

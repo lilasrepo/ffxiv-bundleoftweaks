@@ -59,7 +59,7 @@ public class HuntRelayHelperConfiguration {
 
 public class HuntRelayHelper : Tweak<HuntRelayHelperConfiguration> {
     public override string Name => "Hunt Relay Helper";
-    public override string Description => "Appends a clickable icon to messages with a MapLinkPayload to relay them to other channels.";
+    public override string Description => TcLoc.T("Appends a clickable icon to messages with a MapLinkPayload to relay them to other channels.");
 
     private DalamudLinkPayload RelayLinkPayload = null!;
     private readonly string InstanceHeuristics = @"\b(?:instance\s*(?<instanceNumber>\d+)|i(?<iNumber>\d+))\b";
@@ -95,7 +95,7 @@ public class HuntRelayHelper : Tweak<HuntRelayHelperConfiguration> {
     }
 
     public override void DrawConfig() {
-        ImGui.DrawSection("Chat Channels");
+        ImGui.DrawSection(TcLoc.T("Chat Channels"));
         using (ImRaii.Table($"##{nameof(Config.Channels)}", 4)) {
             foreach (var c in Config.Channels.ToList().Select((x, i) => new { Value = x, Index = i })) {
                 var column = c.Index % 2 == 0 ? 0 : 2;
@@ -109,35 +109,35 @@ public class HuntRelayHelper : Tweak<HuntRelayHelperConfiguration> {
                 var tmpE = c.Value;
                 if (ImGui.Checkbox($"##{c.Value.Channel}{nameof(c.Value.Enabled)}", ref tmpE.Enabled))
                     Config.Channels[c.Index] = (Config.Channels[c.Index].Channel, Config.Channels[c.Index].Command, Config.Channels[c.Index].IsLocal, tmpE.Enabled);
-                if (ImGui.IsItemHovered()) ImGui.SetTooltip("Enable sending to this channel");
+                if (ImGui.IsItemHovered()) ImGui.SetTooltip(TcLoc.T("Enable sending to this channel"));
 
                 ImGui.SameLine();
                 var tmpL = c.Value;
                 if (ImGui.Checkbox($"##{c.Value.Channel}{nameof(c.Value.IsLocal)}", ref tmpL.IsLocal))
                     Config.Channels[c.Index] = (Config.Channels[c.Index].Channel, Config.Channels[c.Index].Command, tmpL.IsLocal, Config.Channels[c.Index].Enabled);
-                if (ImGui.IsItemHovered()) ImGui.SetTooltip("Mark channel as \"local\"");
+                if (ImGui.IsItemHovered()) ImGui.SetTooltip(TcLoc.T("Mark channel as \"local\""));
             }
         }
 
-        ImGui.DrawSection("Configuration");
+        ImGui.DrawSection(TcLoc.T("Configuration"));
 
-        ImGui.Checkbox("Don't repeat relays", ref Config.DontRepeatRelays);
-        ImGuiComponents.HelpMarker("Don't send relays to the channel in which you clicked the relay payload.");
+        ImGui.Checkbox(TcLoc.L("Don't repeat relays"), ref Config.DontRepeatRelays);
+        ImGuiComponents.HelpMarker(TcLoc.T("Don't send relays to the channel in which you clicked the relay payload."));
 
         //ImGui.Checkbox("Override minion flags", ref Config.OverrideMinionFlag);
         //ImGuiComponents.HelpMarker("Override minion relay flags with the location of the SS Rank");
 
-        ImGui.Checkbox("Allow partial world matching", ref Config.AllowPartialWorldMatches);
-        ImGuiComponents.HelpMarker("This will allow matching shorthands of worlds (e.g. \"behe\" -> Behemoth) but may result in false positives.");
+        ImGui.Checkbox(TcLoc.L("Allow partial world matching"), ref Config.AllowPartialWorldMatches);
+        ImGuiComponents.HelpMarker(TcLoc.T("This will allow matching shorthands of worlds (e.g. \"behe\" -> Behemoth) but may result in false positives."));
 
-        ImGui.Checkbox("Remove <world> tags for Novice Network relays", ref Config.RemoveWorldFromNNCallouts);
-        ImGuiComponents.HelpMarker("Removes the <world> tag from your relays and any non-whitespace characters surrounding it, then trims any excess whitespace before sending to Novice Network.");
+        ImGui.Checkbox(TcLoc.L("Remove <world> tags for Novice Network relays"), ref Config.RemoveWorldFromNNCallouts);
+        ImGuiComponents.HelpMarker(TcLoc.T("Removes the <world> tag from your relays and any non-whitespace characters surrounding it, then trims any excess whitespace before sending to Novice Network."));
 
-        ImGui.Checkbox("Only send local hunts to local channels", ref Config.OnlySendLocalHuntsToLocalChannels);
-        ImGuiComponents.HelpMarker("If a hunt is detected as being off your home world, it will only be relayed to non-local channels.");
+        ImGui.Checkbox(TcLoc.L("Only send local hunts to local channels"), ref Config.OnlySendLocalHuntsToLocalChannels);
+        ImGuiComponents.HelpMarker(TcLoc.T("If a hunt is detected as being off your home world, it will only be relayed to non-local channels."));
 
-        ImGui.Checkbox("Assume blank worlds are local", ref Config.AssumeBlankWorldsAreLocal);
-        ImGuiComponents.HelpMarker("If the world is failed to be detected, assume it's meant for the local world.");
+        ImGui.Checkbox(TcLoc.L("Assume blank worlds are local"), ref Config.AssumeBlankWorldsAreLocal);
+        ImGuiComponents.HelpMarker(TcLoc.T("If the world is failed to be detected, assume it's meant for the local world."));
 
         ImGui.Indent();
         foreach (var l in Enum.GetValues<Locality>().Select((x, i) => new { Value = x, Index = i })) {
@@ -149,31 +149,31 @@ public class HuntRelayHelper : Tweak<HuntRelayHelperConfiguration> {
         ImGui.Unindent();
 
 #if DEBUG
-        ImGui.Checkbox("Dry run", ref Config.DryRun);
-        ImGuiComponents.HelpMarker("Enabling this will print the messages to chat without actually sending them to the server. This is just for testing.");
+        ImGui.Checkbox(TcLoc.L("Dry run"), ref Config.DryRun);
+        ImGuiComponents.HelpMarker(TcLoc.T("Enabling this will print the messages to chat without actually sending them to the server. This is just for testing."));
 #endif
 
-        ImGui.DrawSection("Chat Message Pattern");
+        ImGui.DrawSection(TcLoc.T("Chat Message Pattern"));
         ImGui.InputText($"##{nameof(Config.ChatMessagePattern)}", ref Config.ChatMessagePattern, 64);
-        ImGuiComponents.HelpMarker("Available tags: <world>, <type>, <flag>, <datacenter>");
+        ImGuiComponents.HelpMarker(TcLoc.T("Available tags: <world>, <type>, <flag>, <datacenter>"));
 
-        ImGui.DrawSection("Relay Type Configuration");
+        ImGui.DrawSection(TcLoc.T("Relay Type Configuration"));
         foreach (var t in Config.Types.ToList().Select((x, i) => new { Value = x, Index = i })) {
             ImGui.TextUnformatted($"{t.Value.RelayType.ToString().SplitWords()}");
             ImGui.Indent();
-            ImGui.TextV("Format: ");
+            ImGui.TextV(TcLoc.T("Format: "));
             ImGui.SameLine();
             var tmpF = Config.Types[t.Index].TypeFormat;
             if (ImGui.InputText($"##{t.Value.RelayType}{nameof(t.Value.TypeFormat)}", ref tmpF, 64))
                 Config.Types[t.Index] = (t.Value.RelayType, tmpF, t.Value.TypeHeuristics);
-            ImGuiComponents.HelpMarker("This is what will be sent in chat to replace the <type> tag.");
+            ImGuiComponents.HelpMarker(TcLoc.T("This is what will be sent in chat to replace the <type> tag."));
 
-            ImGui.TextV("Heuristics: ");
+            ImGui.TextV(TcLoc.T("Heuristics: "));
             ImGui.SameLine();
             var tmpH = Config.Types[t.Index].TypeHeuristics;
             if (ImGui.InputText($"##{t.Value.RelayType}{nameof(t.Value.TypeHeuristics)}", ref tmpH, 128))
                 Config.Types[t.Index] = (t.Value.RelayType, t.Value.TypeFormat, tmpH);
-            ImGuiComponents.HelpMarker("These are the comma separated heuristics to check against in the message to match to a type.\nThis supports regex if you surrouned the heuristic with \"/\"\nAll special text icons are converted to normal text automatically.");
+            ImGuiComponents.HelpMarker(TcLoc.T("These are the comma separated heuristics to check against in the message to match to a type.\nThis supports regex if you surrouned the heuristic with \"/\"\nAll special text icons are converted to normal text automatically."));
             ImGui.Unindent();
         }
     }

@@ -27,7 +27,7 @@ public class ForceDalamudThemeConfiguration {
 
 public unsafe class ForceDalamudTheme : Tweak<ForceDalamudThemeConfiguration> {
     public override string Name => "Force Dalamud Theme";
-    public override string Description => "Stops plugins from overriding your Dalamud theme.";
+    public override string Description => TcLoc.T("Stops plugins from overriding your Dalamud theme.");
 
     private delegate void PushColorVec4Delegate(ImGuiCol idx, Vector4* col);
     private delegate void PushColorU32Delegate(ImGuiCol idx, uint col);
@@ -266,16 +266,16 @@ public unsafe class ForceDalamudTheme : Tweak<ForceDalamudThemeConfiguration> {
     }
 
     protected override void DrawCustomConfig() {
-        ImGui.DrawSection("Plugins");
+        ImGui.DrawSection(TcLoc.T("Plugins"));
 
         // someone will say it's hypocritical to not allow my own plugin to be selected. go ahead and get rid of this check and see the nothing that changes because I don't override dal's theme.
         var plugins = Svc.Interface.InstalledPlugins.Where(p => p.InternalName != Svc.Interface.InternalName).OrderBy(p => p.Name).ToList();
-        if (ImGui.Button("Select All")) {
+        if (ImGui.Button(TcLoc.L("Select All"))) {
             Config.Plugins.UnionWith(plugins.Select(p => p.InternalName));
             ConfigService.Get().Save();
         }
         ImGui.SameLine();
-        if (ImGui.Button("Unselect All")) {
+        if (ImGui.Button(TcLoc.L("Unselect All"))) {
             Config.Plugins.Clear();
             ConfigService.Get().Save();
         }

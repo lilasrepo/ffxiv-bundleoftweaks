@@ -8,7 +8,7 @@ namespace ComplexTweaks.Tweaks;
 
 public partial class FasterRepairAll : Tweak {
     public override string Name => "Faster Npc Repair All";
-    public override string Description => "Instantly repair all inventories when repairing at an npc.";
+    public override string Description => TcLoc.T("Instantly repair all inventories when repairing at an npc.");
 
     private const uint eventParamId = 0x43425400;
     public override void OnEnable() {

@@ -6,7 +6,7 @@ namespace ComplexTweaks.Tweaks;
 
 public partial class PreventConfirmTargetingChat : Tweak {
     public override string Name => "Prevent Confirm Targeting Chat";
-    public override string Description => "If the confirm keybind would target the chat window, prevent it.";
+    public override string Description => TcLoc.T("If the confirm keybind would target the chat window, prevent it.");
 
     [AddressHook<AtkModule>(nameof(AtkModule.MemberFunctionPointers.HandleInput))]
     public unsafe byte HandleInput(AtkModule* atkModule, UIInputData* inputData, bool isPadMouseModeEnabled) {

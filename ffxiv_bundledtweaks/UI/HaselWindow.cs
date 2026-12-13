@@ -90,7 +90,7 @@ public partial class HaselWindow : Window {
 
             if (ImGui.IsItemHovered()) {
                 using var tooltip = ImRaii.Tooltip();
-                ImGui.TextColored((uint)tweak.Status.GetColor(), tweak.Status.GetName());
+                ImGui.TextColored((uint)tweak.Status.GetColor(), TcLoc.T(tweak.Status.GetName()));
             }
 
             drawList.AddRectFilled(pos, pos + size, ImGui.GetColorU32(ImGuiCol.FrameBg), 3f, ImDrawFlags.RoundCornersAll);
@@ -120,7 +120,7 @@ public partial class HaselWindow : Window {
 
         using var colour = ImRaii.PushColor(ImGuiCol.Text, tweak.Status.IsTerminal() ? Color.Red : !enabled ? (uint)Colors.Grey : ImGui.GetColorU32(ImGuiCol.Text), tweak.Status.IsTerminal() || !enabled);
 
-        if (ImGui.Selectable($"{tweak.Name}##Selectable_{tweak.ConfigKey}", _selected == tweak)) {
+        if (ImGui.Selectable($"{TcLoc.T(tweak.Name)}##Selectable_{tweak.ConfigKey}", _selected == tweak)) {
             _selected = _selected != tweak ? tweak : null;
             _selectedTweak = _selected?.ConfigKey ?? string.Empty;
         }
@@ -148,9 +148,9 @@ public partial class HaselWindow : Window {
         _onSplash = false;
         using var id = ImRaii.PushId(tweak.ConfigKey);
 
-        ImGui.TextColored((uint)Color.Gold, tweak.Name);
+        ImGui.TextColored((uint)Color.Gold, TcLoc.T(tweak.Name));
 
-        var (status, color) = tweak.DisplayStatus;
+        var (status, color) = tweak.DisplayStatus; status = TcLoc.T(status);
 
         var posX = ImGui.GetCursorPosX();
         var windowX = ImGui.GetContentRegionAvail().X;
@@ -175,10 +175,10 @@ public partial class HaselWindow : Window {
         }
 
         if (tweak.Requirements.Any(r => !r.IsLoaded)) {
-            ImGui.DrawSection("Required Dependencies");
+            ImGui.DrawSection(TcLoc.T("Required Dependencies"));
             ImGui.Icon(60074, 24);
             ImGui.SameLine();
-            ImGui.TextV(Colors.Grey2, $"Missing {tweak.Requirements.Count(r => !r.IsLoaded)} of the required plugins for this feature to work:");
+            ImGui.TextV(Colors.Grey2, TcLoc.T($"Missing {tweak.Requirements.Count(r => !r.IsLoaded)} of the required plugins for this feature to work:"));
             foreach (var entry in tweak.Requirements.Where(r => !r.IsLoaded)) {
                 ImGui.TextColoredWrapped(Colors.Grey2, entry.Repo == null ? entry.Name : $"{entry.Name}:");
                 if (entry.Repo != null) {
@@ -189,14 +189,14 @@ public partial class HaselWindow : Window {
         }
 
         if (!tweak.MeetsClientStructsRequirements()) {
-            ImGui.DrawSection("Invalid ClientStructs version");
+            ImGui.DrawSection(TcLoc.T("Invalid ClientStructs version"));
             ImGui.Icon(60074, 24);
             ImGui.SameLine();
-            ImGui.TextV(Colors.Grey2, $"[{Svc.Interface.ClientStructsVersion}] not in tweak bounds [{tweak.RequiredClientStructsVersion.Min}/{tweak.RequiredClientStructsVersion.Max}]. Wait for a Dalamud update.");
+            ImGui.TextV(Colors.Grey2, TcLoc.T($"[{Svc.Interface.ClientStructsVersion}] not in tweak bounds [{tweak.RequiredClientStructsVersion.Min}/{tweak.RequiredClientStructsVersion.Max}]. Wait for a Dalamud update."));
         }
 
         if (tweak.IncompatibilityWarnings.Any(entry => entry.IsLoaded)) {
-            ImGui.DrawSection("Incompatibility Warning");
+            ImGui.DrawSection(TcLoc.T("Incompatibility Warning"));
             ImGui.Icon(60073, 24);
             ImGui.SameLine();
             var cursorPosX = ImGui.GetCursorPosX();
@@ -210,11 +210,11 @@ public partial class HaselWindow : Window {
                 if (entry.IsLoaded) {
                     switch (entry.ConfigNames.Length) {
                         case 0:
-                            ImGui.TextColoredWrapped(Colors.Grey2, $"In order for this tweak to work properly, please make sure {pluginName} is disabled.");
+                            ImGui.TextColoredWrapped(Colors.Grey2, TcLoc.T($"In order for this tweak to work properly, please make sure {pluginName} is disabled."));
                             break;
                         case 1:
                             var configName = getConfigName(entry.InternalName, entry.ConfigNames[0]);
-                            ImGui.TextColoredWrapped(Colors.Grey2, $"In order for this tweak to work properly, please make sure {configName} is disabled in {pluginName}.");
+                            ImGui.TextColoredWrapped(Colors.Grey2, TcLoc.T($"In order for this tweak to work properly, please make sure {configName} is disabled in {pluginName}."));
                             break;
                         case > 1:
                             var configNames = entry.ConfigNames.Select((configName) => $"{configName}");
@@ -224,19 +224,19 @@ public partial class HaselWindow : Window {
                 }
             }
             else if (tweak.IncompatibilityWarnings.Length > 1) {
-                ImGui.TextColoredWrapped(Colors.Grey2, "In order for this tweak to work properly, please make sure");
+                ImGui.TextColoredWrapped(Colors.Grey2, TcLoc.T("In order for this tweak to work properly, please make sure"));
 
                 foreach (var entry in tweak.IncompatibilityWarnings.Where(entry => entry.IsLoaded)) {
                     var pluginName = $"{entry.InternalName}";
 
                     if (entry.ConfigNames.Length == 0) {
                         ImGui.SetCursorPosX(cursorPosX);
-                        ImGui.TextColoredWrapped(Colors.Grey2, $"{pluginName} is disabled");
+                        ImGui.TextColoredWrapped(Colors.Grey2, TcLoc.T($"{pluginName} is disabled"));
                     }
                     else if (entry.ConfigNames.Length == 1) {
                         ImGui.SetCursorPosX(cursorPosX);
                         var configName = $"HaselTweaks.Config.IncompatibilityWarning.Plugin.{entry.InternalName}.Config.{entry.ConfigNames[0]}";
-                        ImGui.TextColoredWrapped(Colors.Grey2, $"{configName} is disabled in {pluginName}");
+                        ImGui.TextColoredWrapped(Colors.Grey2, TcLoc.T($"{configName} is disabled in {pluginName}"));
                     }
                     else if (entry.ConfigNames.Length > 1) {
                         ImGui.SetCursorPosX(cursorPosX);
@@ -286,7 +286,7 @@ public partial class HaselWindow : Window {
         var version = Svc.Interface.Manifest.AssemblyVersion.ToString(2);
         if (version.Length > 1) {
             ImGui.SetCursorPos(ImGui.GetCursorPos() + ImGui.GetContentRegionAvail() - ImGui.CalcTextSize($"v{version}"));
-            ImGui.Text($"v{version}");
+            ImGui.Text(TcLoc.T($"v{version}"));
         }
     }
 }

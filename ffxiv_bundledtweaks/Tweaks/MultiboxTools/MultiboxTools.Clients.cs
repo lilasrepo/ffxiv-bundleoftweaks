@@ -18,7 +18,7 @@ public partial class MultiboxTools {
         var showSelf = _drawSnap.Cid != 0;
         if (!hasPeers) {
             if (Config.ActAsHub)
-                ImGui.TextColoredWrapped(Colors.Grey, "Waiting for clients...");
+                ImGui.TextColoredWrapped(Colors.Grey, TcLoc.T("Waiting for clients..."));
             else
                 DrawHubWait();
             if (!showSelf)
@@ -41,9 +41,9 @@ public partial class MultiboxTools {
 
     private void DrawHubWait() {
         if (_hubMissing && !HubConnected)
-            ImGui.TextColoredWrapped(Color.Red, "No hub found.");
+            ImGui.TextColoredWrapped(Color.Red, TcLoc.T("No hub found."));
         else
-            ImGui.TextColoredWrapped(Colors.Grey, "Waiting for hub...");
+            ImGui.TextColoredWrapped(Colors.Grey, TcLoc.T("Waiting for hub..."));
     }
 
     private void DrawPeerRow(ClientSnapshot peer, bool self, bool hasPeers) {
@@ -60,7 +60,7 @@ public partial class MultiboxTools {
             ImGui.Icon(ClassJobIconOffset + peer.JobId, new Vector2(GetIconButtonSize().Y));
             if (ImGui.IsItemHovered()) {
                 ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-                ImGui.SetTooltip("Change gearset");
+                ImGui.SetTooltip(TcLoc.T("Change gearset"));
             }
             if (ImGui.IsItemClicked())
                 OpenGearsetMenu(peer, self);
@@ -110,18 +110,18 @@ public partial class MultiboxTools {
 
         using var tooltip = ImRaii.Tooltip();
         var world = World.GetRowOrNull(peer.CurrentWorldId)?.Name.ToString() ?? "Unknown";
-        ImGui.TextUnformatted(peer.CurrentWorldId == peer.WorldId ? $"World: {world} (home)" : $"World: {world}");
+        ImGui.TextUnformatted(peer.CurrentWorldId == peer.WorldId ? TcLoc.T($"World: {world} (home)") : TcLoc.T($"World: {world}"));
 
         var zone = TerritoryType.GetRowOrNull(peer.TerritoryId)?.PlaceName.Value.Name.ToString();
-        ImGui.TextUnformatted($"Zone: {(zone is { Length: > 0 } ? zone : "Unknown")}");
+        ImGui.TextUnformatted(TcLoc.T($"Zone: {(zone is { Length: > 0 } ? zone : "Unknown")}"));
 
         if (peer.InCombat)
-            ImGui.TextColored(Color.Red, "In combat");
+            ImGui.TextColored(Color.Red, TcLoc.T("In combat"));
         else
-            ImGui.TextColored(Colors.Grey, "Not in combat");
+            ImGui.TextColored(Colors.Grey, TcLoc.T("Not in combat"));
 
         if (peer.Loot != LootMode.Unknown)
-            ImGui.TextUnformatted($"LazyLoot: {peer.Loot}");
+            ImGui.TextUnformatted(TcLoc.T($"LazyLoot: {peer.Loot}"));
     }
 
     private void SendHubZone(int? targetId) {

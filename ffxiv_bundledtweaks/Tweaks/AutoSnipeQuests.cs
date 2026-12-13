@@ -6,7 +6,7 @@ namespace ComplexTweaks.Tweaks;
 
 public unsafe partial class AutoSnipeQuests : Tweak {
     public override string Name => "Sniper no sniping";
-    public override string Description => "Automatically completes snipe quests.";
+    public override string Description => TcLoc.T("Automatically completes snipe quests.");
 
     private enum SnipeResult : byte {
         Cleared = 1,

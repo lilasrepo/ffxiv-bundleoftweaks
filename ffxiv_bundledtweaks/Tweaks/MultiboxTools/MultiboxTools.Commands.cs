@@ -72,7 +72,7 @@ public partial class MultiboxTools {
         if (DrawCommands(ctx, beforeSend: true))
             ImGui.SameLine();
 
-        if (ImGui.IconButton(FontAwesomeIcon.PaperPlane, $"send{peer.SessionId}", "Send command"))
+        if (ImGui.IconButton(FontAwesomeIcon.PaperPlane, $"send{peer.SessionId}", TcLoc.T("Send command")))
             SendCommand(peer.SessionId, _commandInput, remember: true);
 
         ImGui.SameLine();
@@ -184,12 +184,12 @@ public partial class MultiboxTools {
             if (!popup)
                 return;
 
-            if (ImGui.MenuItem("Walk")) {
+            if (ImGui.MenuItem(TcLoc.L("Walk"))) {
                 ctx.Host.SendNav(ctx.TargetId, fly: false);
                 ImGui.CloseCurrentPopup();
             }
 
-            if (ImGui.MenuItem("Fly")) {
+            if (ImGui.MenuItem(TcLoc.L("Fly"))) {
                 ctx.Host.SendNav(ctx.TargetId, fly: true);
                 ImGui.CloseCurrentPopup();
             }
@@ -214,12 +214,12 @@ public partial class MultiboxTools {
             if (!popup)
                 return;
 
-            if (ImGui.MenuItem("Zone")) {
+            if (ImGui.MenuItem(TcLoc.L("Zone"))) {
                 ctx.Host.SendHubZone(ctx.TargetId);
                 ImGui.CloseCurrentPopup();
             }
 
-            if (ImGui.MenuItem("World")) {
+            if (ImGui.MenuItem(TcLoc.L("World"))) {
                 ctx.Host.SendHubWorld(ctx.TargetId);
                 ImGui.CloseCurrentPopup();
             }
@@ -255,12 +255,12 @@ public partial class MultiboxTools {
             if (!popup)
                 return;
 
-            if (ImGui.MenuItem("Logout")) {
+            if (ImGui.MenuItem(TcLoc.L("Logout"))) {
                 ctx.Host.SendAction(ctx.TargetId, RemoteAction.Logout);
                 ImGui.CloseCurrentPopup();
             }
 
-            if (ImGui.MenuItem("Exit")) {
+            if (ImGui.MenuItem(TcLoc.L("Exit"))) {
                 ctx.Host.SendAction(ctx.TargetId, RemoteAction.Exit);
                 ImGui.CloseCurrentPopup();
             }

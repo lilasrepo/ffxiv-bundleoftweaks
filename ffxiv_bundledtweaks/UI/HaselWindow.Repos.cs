@@ -22,38 +22,38 @@ public partial class HaselWindow {
         if (!modal)
             return;
 
-        ImGui.Text("Tweak repos");
+        ImGui.Text(TcLoc.T("Tweak repos"));
         ImGui.SetNextItemWidth(-80);
-        ImGui.InputTextWithHint("##RepoUrl", "GitHub repo URL or path to a local tweaks.dll", ref _repoUrl, 300);
+        ImGui.InputTextWithHint("##RepoUrl", TcLoc.T("GitHub repo URL or path to a local tweaks.dll"), ref _repoUrl, 300);
         ImGui.SameLine();
-        if (ImGui.Button("Add"))
+        if (ImGui.Button(TcLoc.L("Add")))
             AddRepo();
 
         ImGui.Separator();
 
         var repos = ConfigService.Get().Config.Repos;
         if (repos.Count == 0)
-            ImGui.TextColoredWrapped(Colors.Grey, "No repos added.");
+            ImGui.TextColoredWrapped(Colors.Grey, TcLoc.T("No repos added."));
 
         for (var i = 0; i < repos.Count; i++) {
             var repo = repos[i];
             using var id = ImRaii.PushId(repo.Id);
             ImGui.Text(repo.Id);
             ImGui.SameLine();
-            ImGui.TextColoredWrapped(Colors.Grey, repo.InstalledTag ?? "not installed");
+            ImGui.TextColoredWrapped(Colors.Grey, repo.InstalledTag ?? TcLoc.T("not installed"));
 
             if (!repo.LastError.IsEmpty)
                 ImGui.TextColoredWrapped(Color.Red, repo.LastError);
 
             var busy = TweakPackService.Get().IsUpdating(repo);
             using (ImRaii.Disabled(busy)) {
-                if (ImGui.Button("Update"))
+                if (ImGui.Button(TcLoc.L("Update")))
                     TweakPackService.Get().QueueUpdate(repo);
                 ImGui.SameLine();
-                if (ImGui.Button("Reload"))
+                if (ImGui.Button(TcLoc.L("Reload")))
                     TweakPackService.Get().Reload(repo);
                 ImGui.SameLine();
-                if (ImGui.Button("Remove")) {
+                if (ImGui.Button(TcLoc.L("Remove"))) {
                     TweakPackService.Get().Remove(repo);
                     break;
                 }
@@ -63,7 +63,7 @@ public partial class HaselWindow {
         ImGui.Separator();
         var closeWidth = ImGui.CalcTextSize("Close").X + ImGui.GetStyle().FramePadding.X * 2;
         ImGui.SetCursorPosX(ImGui.GetCursorPosX() + (ImGui.GetContentRegionAvail().X - closeWidth) * 0.5f);
-        if (ImGui.Button("Close"))
+        if (ImGui.Button(TcLoc.L("Close")))
             ImGui.CloseCurrentPopup();
     }
 

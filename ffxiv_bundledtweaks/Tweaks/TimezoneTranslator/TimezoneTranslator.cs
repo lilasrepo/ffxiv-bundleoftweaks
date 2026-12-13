@@ -15,7 +15,7 @@ namespace ComplexTweaks.Tweaks;
 
 public class TimezoneTranslator : Tweak {
     public override string Name => "Timezone Translator";
-    public override string Description => "Translates system message timestamps in chat to your time zone";
+    public override string Description => TcLoc.T("Translates system message timestamps in chat to your time zone");
 
     // the server times are relative to the server associated with a given language, not whatever you log in to. fun.
     private static readonly Dictionary<ClientLanguage, (string Culture, string TimeZone)> Servers = new() {

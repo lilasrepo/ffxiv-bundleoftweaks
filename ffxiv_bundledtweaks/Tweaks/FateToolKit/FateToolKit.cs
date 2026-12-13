@@ -65,7 +65,7 @@ public class FateToolKitConfig {
 [Requires<NavmeshIPC>, Requires<BossModIPC>, Requires<TextAdvanceIpc>]
 public class FateToolKit : Tweak<FateToolKitConfig, FateToolKitWindow>, IFateGrindRunState {
     public override string Name => "Fate Tool Kit (Date With Destiny)";
-    public override string Description => "Fate tracker with additional fate automations.";
+    public override string Description => TcLoc.T("Fate tracker with additional fate automations.");
 
     private const int MinTimeToPrioritise = 240;
     private static readonly CommandRouter<FateToolKit> Router = new(
@@ -292,7 +292,7 @@ public class FateToolKit : Tweak<FateToolKitConfig, FateToolKitWindow>, IFateGri
     }
 
     protected override void DrawCustomConfig() {
-        ImGui.DrawSection("Blacklisted Rules");
+        ImGui.DrawSection(TcLoc.T("Blacklisted Rules"));
 
         var rules = Enum.GetValues<PublicEvent.FateRule>().Where(r => r is not PublicEvent.FateRule.None).ToArray();
         var columns = 3;
@@ -306,8 +306,8 @@ public class FateToolKit : Tweak<FateToolKitConfig, FateToolKitWindow>, IFateGri
             ImGui.EndTable();
         }
 
-        ImGui.DrawSection("Priority Order");
-        ImGui.TextColoredWrapped(Colors.Grey, "Order used when selecting the next FATE to complete.");
+        ImGui.DrawSection(TcLoc.T("Priority Order"));
+        ImGui.TextColoredWrapped(Colors.Grey, TcLoc.T("Order used when selecting the next FATE to complete."));
 
         var sortOrder = Config.SortOrder.ToList();
         for (var i = 0; i < sortOrder.Count; i++) {
@@ -328,7 +328,7 @@ public class FateToolKit : Tweak<FateToolKitConfig, FateToolKitWindow>, IFateGri
                 Config.SortOrder = sortOrder;
             });
 
-            ImGui.TooltipOnHover("Drag to change priority order");
+            ImGui.TooltipOnHover(TcLoc.T("Drag to change priority order"));
             ImGui.SameLine();
 
             ImGui.SetNextItemWidth(200);
@@ -349,7 +349,7 @@ public class FateToolKit : Tweak<FateToolKitConfig, FateToolKitWindow>, IFateGri
                 item.Descending = !item.Descending;
                 Config.SortOrder[i] = item;
             }
-            ImGui.TooltipOnHover(item.Descending ? "Descending (highest first)" : "Ascending (lowest first)");
+            ImGui.TooltipOnHover(item.Descending ? TcLoc.T("Descending (highest first)") : TcLoc.T("Ascending (lowest first)"));
 
             ImGui.SameLine();
             if (ImGuiComponents.IconButton($"###Remove{i}", FontAwesomeIcon.Trash)) {
@@ -358,10 +358,10 @@ public class FateToolKit : Tweak<FateToolKitConfig, FateToolKitWindow>, IFateGri
                 i--;
             }
             else
-                ImGui.TooltipOnHover("Remove this sort criteria");
+                ImGui.TooltipOnHover(TcLoc.T("Remove this sort criteria"));
         }
 
-        if (ImGui.Button("Add Sort Criteria"))
+        if (ImGui.Button(TcLoc.L("Add Sort Criteria")))
             ImGui.OpenPopup("###AddSortCriteria");
 
         using (var popup = ImRaii.Popup("###AddSortCriteria")) {
@@ -376,7 +376,7 @@ public class FateToolKit : Tweak<FateToolKitConfig, FateToolKitWindow>, IFateGri
         }
 
         ImGui.SameLine();
-        if (ImGui.Button("Reset to Default"))
+        if (ImGui.Button(TcLoc.L("Reset to Default")))
             Config.SortOrder = new FateToolKitConfig().SortOrder;
     }
 

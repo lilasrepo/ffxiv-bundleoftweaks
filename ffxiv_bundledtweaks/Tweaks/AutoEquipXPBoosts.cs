@@ -9,7 +9,7 @@ namespace ComplexTweaks.Tweaks;
 
 internal class AutoEquipXPBoosts : Tweak {
     public override string Name => "Auto Equip Exp Items";
-    public override string Description => "Automatically equips any exp boosting item on level change.";
+    public override string Description => TcLoc.T("Automatically equips any exp boosting item on level change.");
 
     public override void OnEnable() => IClientState.Get().LevelChanged += CheckForLevelSync;
     public override void OnDisable() => IClientState.Get().LevelChanged -= CheckForLevelSync;

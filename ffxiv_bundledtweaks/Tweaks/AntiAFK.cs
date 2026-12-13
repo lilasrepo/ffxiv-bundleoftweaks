@@ -4,7 +4,7 @@ namespace ComplexTweaks.Tweaks;
 
 public partial class AntiAFK : Tweak {
     public override string Name => "Anti-AFK";
-    public override string Description => "Prevents being kicked for being AFK.";
+    public override string Description => TcLoc.T("Prevents being kicked for being AFK.");
 
     // porting-note(api13): upstream hooks InputTimerModule's update through a game-7.4+ signature that is
     // unverified on TC 7.20. The TC build resets the same timers every frame through

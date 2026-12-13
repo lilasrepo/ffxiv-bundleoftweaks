@@ -28,12 +28,12 @@ public partial class MultiboxTools {
                 gearsets = _gearsets.GetValueOrDefault(peer.SessionId);
 
         if (gearsets is null) {
-            ImGui.TextColoredWrapped(Colors.Grey, "Loading gearsets...");
+            ImGui.TextColoredWrapped(Colors.Grey, TcLoc.T("Loading gearsets..."));
             return;
         }
 
         if (gearsets.Count == 0) {
-            ImGui.TextColoredWrapped(Colors.Grey, "No gearsets.");
+            ImGui.TextColoredWrapped(Colors.Grey, TcLoc.T("No gearsets."));
             return;
         }
 

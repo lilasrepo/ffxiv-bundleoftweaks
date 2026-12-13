@@ -19,7 +19,7 @@ public class AutoInviteConfiguration {
 public partial class AutoInvite : Tweak<AutoInviteConfiguration> {
     // Based on https://github.com/Bluefissure/Inviter but without all the hooks
     public override string Name => "Auto Inviter";
-    public override string Description => "Auto invite people to your party based on a chat message.";
+    public override string Description => TcLoc.T("Auto invite people to your party based on a chat message.");
 
     private bool On {
         get;

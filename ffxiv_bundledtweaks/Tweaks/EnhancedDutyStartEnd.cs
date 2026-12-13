@@ -28,7 +28,7 @@ public class EnhancedDutyStartEndConfiguration {
 
 public class EnhancedDutyStartEnd : Tweak<EnhancedDutyStartEndConfiguration> {
     public override string Name => "Enhanced Duty Start/End";
-    public override string Description => "Automatically execute certain actions when the duty starts or ends.";
+    public override string Description => TcLoc.T("Automatically execute certain actions when the duty starts or ends.");
 
     public override void OnEnable() {
         IDutyState.Get().DutyStarted += OnDutyStart;
@@ -46,22 +46,22 @@ public class EnhancedDutyStartEnd : Tweak<EnhancedDutyStartEndConfiguration> {
 
     private string _name = string.Empty;
     public override void DrawConfig() {
-        ImGui.DrawSection("Duty Start Options");
+        ImGui.DrawSection(TcLoc.T("Duty Start Options"));
 
         ImGui.InputText($"##{nameof(Config.StartMsg)}", ref Config.StartMsg);
-        ImGui.TextColoredWrapped(Colors.Grey, "Sends a party chat message when the duty starts.");
+        ImGui.TextColoredWrapped(Colors.Grey, TcLoc.T("Sends a party chat message when the duty starts."));
 
         if (ImGui.InputText($"##AddPlayers", ref _name, 50, ImGuiInputTextFlags.EnterReturnsTrue))
             Config.Players.Add(_name);
-        ImGui.TextColoredWrapped(Colors.Grey, "Leave if specific players are not present.");
+        ImGui.TextColoredWrapped(Colors.Grey, TcLoc.T("Leave if specific players are not present."));
 
         if (Config.Players.Count > 0) {
-            ImGui.DrawSection("Players to Check For");
-            if (ImGui.Checkbox("Check for All", ref Config.CheckForAll))
+            ImGui.DrawSection(TcLoc.T("Players to Check For"));
+            if (ImGui.Checkbox(TcLoc.L("Check for All"), ref Config.CheckForAll))
                 if (Config.CheckForAll)
                     Config.CheckForAny = !Config.CheckForAll;
             ImGui.SameLine();
-            if (ImGui.Checkbox("Check for Any", ref Config.CheckForAny))
+            if (ImGui.Checkbox(TcLoc.L("Check for Any"), ref Config.CheckForAny))
                 if (Config.CheckForAny)
                     Config.CheckForAll = !Config.CheckForAny;
         }
@@ -72,19 +72,19 @@ public class EnhancedDutyStartEnd : Tweak<EnhancedDutyStartEndConfiguration> {
                 Config.Players.Remove(person);
         }
 
-        ImGui.DrawSection("Duty Recommence Options");
+        ImGui.DrawSection(TcLoc.T("Duty Recommence Options"));
 
         ImGui.InputText($"##{nameof(Config.RecommenceMsg)}", ref Config.RecommenceMsg);
-        ImGui.TextColoredWrapped(Colors.Grey, "Sends a party chat message when the duty recommences (after the wall drops post-wipe).");
+        ImGui.TextColoredWrapped(Colors.Grey, TcLoc.T("Sends a party chat message when the duty recommences (after the wall drops post-wipe)."));
 
-        ImGui.DrawSection("Duty End Options");
+        ImGui.DrawSection(TcLoc.T("Duty End Options"));
 
         ImGui.InputText($"##{nameof(Config.EndMsg)}", ref Config.EndMsg);
-        ImGui.TextColoredWrapped(Colors.Grey, "Sends a party chat message when the duty ends.");
+        ImGui.TextColoredWrapped(Colors.Grey, TcLoc.T("Sends a party chat message when the duty ends."));
 
-        ImGui.Checkbox("Auto Leave##End", ref Config.AutoLeaveOnEnd);
+        ImGui.Checkbox(TcLoc.L("Auto Leave##End"), ref Config.AutoLeaveOnEnd);
         if (Config.AutoLeaveOnEnd)
-            ImGui.SliderInt("Leave after (s)", ref Config.TimeToWait, 0, 100);
+            ImGui.SliderInt(TcLoc.L("Leave after (s)"), ref Config.TimeToWait, 0, 100);
     }
 
     private void OnDutyStart(object? sender, ushort territory) { // porting-note(api13): EventHandler<ushort>, no IDutyStateEventArgs

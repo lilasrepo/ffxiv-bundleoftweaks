@@ -9,7 +9,7 @@ namespace ComplexTweaks.Tweaks;
 
 public unsafe partial class CollectableRewardTooltip : Tweak {
     public override string Name => "Collectable Reward Tooltip";
-    public override string Description => "Shows the scrip rewards next to the collectability rating on item tooltips.";
+    public override string Description => TcLoc.T("Shows the scrip rewards next to the collectability rating on item tooltips.");
 
     private InventoryItem _hoveredItem;
 

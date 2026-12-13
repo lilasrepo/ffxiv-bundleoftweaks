@@ -8,7 +8,7 @@ namespace ComplexTweaks.Tweaks;
 
 public unsafe partial class BetterQueueInfo : Tweak {
     public override string Name => "Better World Travel Info";
-    public override string Description => "Shows the real queue position and a more accurate wait time estimate.";
+    public override string Description => TcLoc.T("Shows the real queue position and a more accurate wait time estimate.");
 
     private uint lastPosition;
     private long lastPositionTime;

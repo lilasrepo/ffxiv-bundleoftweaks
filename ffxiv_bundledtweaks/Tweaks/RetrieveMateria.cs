@@ -8,7 +8,7 @@ namespace ComplexTweaks.Tweaks;
 
 internal class RetrieveMateria : Tweak {
     public override string Name => "Retrieve All Materia";
-    public override string Description => "Adds a context menu item that will retrieve all materia from an item.";
+    public override string Description => TcLoc.T("Adds a context menu item that will retrieve all materia from an item.");
 
     public override void OnEnable() => IContextMenu.Get().OnMenuOpened += OnOpenContextMenu;
     public override void OnDisable() => IContextMenu.Get().OnMenuOpened -= OnOpenContextMenu;

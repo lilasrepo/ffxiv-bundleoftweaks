@@ -10,7 +10,7 @@ namespace ComplexTweaks.Tweaks;
 
 public partial class FFXIVCollectExport : Tweak {
     public override string Name => "FFXIV Collect Export";
-    public override string Description => "See your FFXIVCollect progress and import (most) manually tracked categories.";
+    public override string Description => TcLoc.T("See your FFXIVCollect progress and import (most) manually tracked categories.");
 
     private sealed record Category(string Endpoint, string Label, bool Manual) {
         public string Key => Endpoint[(Endpoint.LastIndexOf('/') + 1)..]; // profile + import key, triad/cards -> cards
@@ -63,19 +63,19 @@ public partial class FFXIVCollectExport : Tweak {
     }
 
     private void DrawProfile() {
-        ImGui.DrawSection("FFXIV Collect Profile");
+        ImGui.DrawSection(TcLoc.T("FFXIV Collect Profile"));
         if (!IClientState.Get().IsLoggedIn) {
-            ImGui.TextColoredWrapped(Colors.Grey, "Log in to see your collection progress.");
+            ImGui.TextColoredWrapped(Colors.Grey, TcLoc.T("Log in to see your collection progress."));
             return;
         }
 
         using (ImRaii.Disabled(Automation.Running)) {
-            if (ImGui.Button("Refresh"))
+            if (ImGui.Button(TcLoc.L("Refresh")))
                 Automation.Start(new CollectTask(this, sync: true, copy: false));
         }
         if (_lodestoneIds.TryGetValue(IPlayerState.Get().ContentId, out var lodestoneId)) {
             ImGui.SameLine();
-            if (ImGui.Button("Open Profile"))
+            if (ImGui.Button(TcLoc.L("Open Profile")))
                 Util.OpenLink($"https://ffxivcollect.com/characters/{lodestoneId}");
         }
 
@@ -91,9 +91,9 @@ public partial class FFXIVCollectExport : Tweak {
         ImGui.TextUnformatted($"{profile.Name} @ {profile.Server}");
         if (!profile.Verified) {
             ImGui.SameLine();
-            ImGui.TextColored(Colors.Grey, "(unverified)");
+            ImGui.TextColored(Colors.Grey, TcLoc.T("(unverified)"));
         }
-        ImGui.TextColoredWrapped(Colors.Grey, $"Lodestone data last read by FFXIV Collect {Ago(profile.LastParsed)}. Fetched {Ago(profile.Fetched)}.");
+        ImGui.TextColoredWrapped(Colors.Grey, TcLoc.T($"Lodestone data last read by FFXIV Collect {Ago(profile.LastParsed)}. Fetched {Ago(profile.Fetched)}."));
 
         DrawTable(sync);
     }
@@ -139,14 +139,14 @@ public partial class FFXIVCollectExport : Tweak {
 
     private static void DrawStatus(Category category, CollectCategory collect, CategoryStatus? status) {
         if (!collect.Public) {
-            ImGui.TextColored(Colors.Invalid, "Private");
-            ImGui.TooltipOnHover("This collection is private on FFXIV Collect, so its progress isn't shown.");
+            ImGui.TextColored(Colors.Invalid, TcLoc.T("Private"));
+            ImGui.TooltipOnHover(TcLoc.T("This collection is private on FFXIV Collect, so its progress isn't shown."));
             return;
         }
 
         if (!category.Manual) {
-            ImGui.TextColored(Colors.Grey, "Lodestone");
-            ImGui.TooltipOnHover("Fetched automatically by FFXIV Collect. No need to import.");
+            ImGui.TextColored(Colors.Grey, TcLoc.T("Lodestone"));
+            ImGui.TooltipOnHover(TcLoc.T("Fetched automatically by FFXIV Collect. No need to import."));
             return;
         }
 
@@ -154,30 +154,30 @@ public partial class FFXIVCollectExport : Tweak {
             return;
 
         if (status.Unavailable != null) {
-            ImGui.TextColored(Colors.Grey, "Not checked");
+            ImGui.TextColored(Colors.Grey, TcLoc.T("Not checked"));
             ImGui.TooltipOnHover(status.Unavailable);
             return;
         }
 
         if (status.Missing.Count > 0)
-            ImGui.TextColored(ImGuiColors.DalamudYellow, $"+{status.Missing.Count} to import");
+            ImGui.TextColored(ImGuiColors.DalamudYellow, TcLoc.T($"+{status.Missing.Count} to import"));
         else
-            ImGui.TextColored(Colors.Valid, "Up to date");
+            ImGui.TextColored(Colors.Valid, TcLoc.T("Up to date"));
 
         if (status.OnlyOnCollect > 0)
-            ImGui.TooltipOnHover($"{status.OnlyOnCollect} marked on FFXIV Collect weren't found in game. Importing will remove them.");
+            ImGui.TooltipOnHover(TcLoc.T($"{status.OnlyOnCollect} marked on FFXIV Collect weren't found in game. Importing will remove them."));
     }
 
     private void DrawExport() {
-        ImGui.DrawSection("Export");
+        ImGui.DrawSection(TcLoc.T("Export"));
 
         using (ImRaii.Disabled(!IClientState.Get().IsLoggedIn || Automation.Running)) {
-            if (ImGui.Button("Copy to Clipboard"))
+            if (ImGui.Button(TcLoc.L("Copy to Clipboard")))
                 Automation.Start(new CollectTask(this, sync: false, copy: true));
         }
 
         ImGui.SameLine();
-        if (ImGui.Button("Open Import Page"))
+        if (ImGui.Button(TcLoc.L("Open Import Page")))
             Util.OpenLink("https://ffxivcollect.com/import");
     }
 

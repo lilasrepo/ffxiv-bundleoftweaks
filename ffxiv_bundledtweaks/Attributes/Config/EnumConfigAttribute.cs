@@ -22,7 +22,7 @@ public class EnumConfigAttribute : BaseConfigAttribute {
         var missingIpcs = Missing(_fieldRequired.Concat(selected.Required ?? []).Distinct());
 
         if (!NoLabel) {
-            ImGui.Text(!Label.IsEmpty ? Label : FieldLabel(fieldInfo));
+            ImGui.Text(!Label.IsEmpty ? TcLoc.T(Label) : FieldLabel(fieldInfo));
         }
 
         using var indent = ImGui.ConfigIndent(!NoLabel);
@@ -42,7 +42,7 @@ public class EnumConfigAttribute : BaseConfigAttribute {
                     }
 
                     if (unavailable && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-                        ImGui.SetTooltip($"Requires: {string.Join(", ", valueMissing.Select(m => m.Name))}");
+                        ImGui.SetTooltip(TcLoc.T($"Requires: {string.Join(", ", valueMissing.Select(m => m.Name))}"));
 
                     if (Equals(selectedValue, value))
                         ImGui.SetItemDefaultFocus();
@@ -53,6 +53,6 @@ public class EnumConfigAttribute : BaseConfigAttribute {
         DrawMissingIpcs(missingIpcs);
 
         if (!Description.IsEmpty)
-            ImGui.TextColoredWrapped(Colors.Grey, Description);
+            ImGui.TextColoredWrapped(Colors.Grey, TcLoc.T(Description));
     }
 }
