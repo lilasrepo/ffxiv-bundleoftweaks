@@ -73,9 +73,7 @@
              MouseCoords, AgentTryon has no TryOnItems/TryOnItemsChanged, InfoProxyPartyMember has no
              DisbandParty/LeaveParty, AgentLetter does not exist) with zero consumers outside their
              own file - dead surface for a fishing plugin. -->
-        <Compile Remove="Extensions\ClientStructs\Addons\AddonAreaMapExtensions.cs" />
         <Compile Remove="Extensions\ClientStructs\Agents\AgentTryonExtensions.cs" />
-        <Compile Remove="Extensions\Dalamud\IPartyListExtensions.cs" />
         <Compile Remove="Extensions\ClientStructs\InfoProxyLetterExtensions.cs" />
 
         <!-- porting-note(api13): upstream's own automation-task/UI feature (Utils/PublicEvent.cs,

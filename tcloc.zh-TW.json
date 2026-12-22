@@ -514,6 +514,8 @@
     "Block rounding and border size overrides.": "封鎖圓角與邊框大小的覆寫。",
     "Block window-wide padding/spacing overrides.": "封鎖整個視窗的留白／間距覆寫。",
     "Recolour custom-drawn shapes/text that reuse a colour the plugin tried to push.": "重新著色那些沿用插件嘗試覆寫之顏色的自繪圖形／文字。",
-    "Enable on exactly one instance to mark this account as the controller. Other instances connect as clients.": "只在一個遊戲中啟用，將此帳號設為控制端。其他遊戲以用戶端身分連線。"
+    "Enable on exactly one instance to mark this account as the controller. Other instances connect as clients.": "只在一個遊戲中啟用，將此帳號設為控制端。其他遊戲以用戶端身分連線。",
+    "Shows hidden achievements and the name/description instead of '???'.": "",
+    "While in a city state, auto teleport to new s-rank reports.": ""
   }
 }

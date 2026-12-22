@@ -266,20 +266,8 @@ public partial class FFXIVCollectExport : Tweak {
 
         private static Dictionary<string, List<uint>> BuildPayload(Snapshot live) => live.Ids.Where(kv => !live.Unavailable.ContainsKey(kv.Key)).OrderBy(kv => kv.Key).ToDictionary(kv => kv.Key, kv => kv.Value.Order().ToList());
 
-        private async Task RequestXBMPets() {
-            unsafe {
-                var xbm = XBMManager.Instance();
-                if (xbm == null || xbm->State == XBMManager.DataState.Received)
-                    return;
-                if (xbm->State == XBMManager.DataState.None)
-                    GameMain.ExecuteCommand(2421);
-            }
-            await WaitUntil(() => {
-                unsafe {
-                    return XBMManager.Instance()->State == XBMManager.DataState.Received;
-                }
-            }, "PetListLoaded", timeout: TimeSpan.FromSeconds(5), abortOnTimeout: false);
-        }
+        // porting-note(api13): Beastmaster (game 7.5) does not exist on TC, so there is no pet list to request.
+        private Task RequestXBMPets() => Task.CompletedTask;
 
         private static string Label(string key) => Categories.FirstOrDefault(c => c.Key == key)?.Label ?? key;
     }

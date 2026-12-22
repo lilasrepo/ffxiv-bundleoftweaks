@@ -13,14 +13,15 @@ public unsafe partial class CollectableRewardTooltip : Tweak {
 
     private InventoryItem _hoveredItem;
 
-    // TODO: replace with CS
+    // porting-note(api13): AgentItemDetail.OnItemHovered is absent from CS 6966; hooked through upstream CS's own signature (one match on TC client 2026.11.05).
     [SigHook("E8 ?? ?? ?? ?? 84 C0 0F 84 ?? ?? ?? ?? 48 89 9C 24 ?? ?? ?? ?? 4C 89 A4 24")]
-    internal byte OnItemHovered(AgentItemDetail* thisPtr, InventoryItem** outItem, InventoryType* inventoryType, short* slot, uint itemId, uint index, InventoryItem* item) {
-        var ret = OnItemHoveredHook.Original(thisPtr, outItem, inventoryType, slot, itemId, index, item);
+    internal bool OnItemHovered(AgentItemDetail* thisPtr, InventoryItem** outItem, InventoryType* container, short* slot, uint itemId, uint rowIdOrIndex, InventoryItem* item) {
+        var ret = OnItemHoveredHook.Original(thisPtr, outItem, container, slot, itemId, rowIdOrIndex, item);
         _hoveredItem = *item;
         return ret;
     }
 
+    // porting-note(api13): AddonItemDetail.GenerateItemTooltip is absent from CS 6966; hooked through upstream CS's own signature (one match on TC client 2026.11.05).
     [SigHook("E8 ?? ?? ?? ?? 48 8B 45 ?? 48 8B 8F ?? ?? ?? ?? F7 40 ?? ?? ?? ?? ?? 75 ?? 33 D2 E8 ?? ?? ?? ?? E9 ?? ?? ?? ?? B2 ?? E8")]
     internal void GenerateItemTooltip(AddonItemDetail* thisPtr, NumberArrayData* numberArray, StringArrayData* stringArray) {
         try {
@@ -38,7 +39,7 @@ public unsafe partial class CollectableRewardTooltip : Tweak {
         if (stringArray->Span.Length <= StringArrayField.CollectabilityRating.Value || !stringArray->Span[(int)StringArrayField.CollectabilityRating].HasValue)
             return;
 
-        var originalText = new ReadOnlySeStringSpan(stringArray->Span[(int)StringArrayField.CollectabilityRating]);
+        var originalText = new ReadOnlySeStringSpan(stringArray->Span[(int)StringArrayField.CollectabilityRating].AsSpan());
         var valueText = $" ({reward.Amount}x {reward.RewardItem.Name})";
         if (originalText.ExtractText().Contains(valueText))
             return;

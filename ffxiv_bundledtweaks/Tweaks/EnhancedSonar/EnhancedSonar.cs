@@ -272,16 +272,11 @@ public sealed class EnhancedSonar : Tweak<EnhancedSonarConfiguration> {
         finally {
             if (on) ImGui.PopStyleColor(2);
         }
-        ImGui.TooltipOnHover(TcLoc.T("While in a city state, auto teleport to fresh s-rank reports."));
+        ImGui.TooltipOnHover(TcLoc.T("While in a city state, auto teleport to new s-rank reports."));
     }
 
     private void DrawFeed(SonarWindow s) {
         var hunts = _feed.Alive().OrderByDescending(h => h.Announced != null).ThenByDescending(h => h.Seen).ToList();
-        if (hunts.Count == 0) {
-            ImGui.TextDisabled(TcLoc.T("No S ranks reported"));
-            return;
-        }
-
         foreach (var h in hunts) {
             var start = ImGui.GetCursorScreenPos();
             var header = (Min: start, Max: start + new Vector2(ImGui.GetContentRegionAvail().X, ImGui.GetFrameHeight()));

@@ -4,35 +4,20 @@
     (Dalamud api13 / FFXIVClientStructs 6966 / game 7.20) are excluded here instead of in the
     csproj, so the csproj can stay take-theirs on every refresh. B1 per CLAUDE.md §4-7:
     each one is a new upstream tweak TC never shipped, so nothing working is lost.
-      AutoBusy                    PacketDispatcher.HandleActorControlPacket absent from CS 6966
-      PreventConfirmTargetingChat AtkModule.HandleInput absent from CS 6966
-      ReQueueCC                   IChatGui.LogMessage / ILogMessage are API15-only
-      (SkipCutscenes: deleted upstream, line dropped 2026-12-12)
-      KeepTooltipsAlive           AddonEvent.PreHide / AddonArgs.PreventOriginal are API15-only
-      CollectableRewardTooltip    two game-7.5 sigs + InventoryItem.Handle / StringArrayData.Span (API15 / CS 7.x)
       AutoRelog/                  AgentLobby.ShowLobbyStatusDialog / LobbyStatusCode / Network.LobbyClient absent
                                   from CS 6966; also drives the INT (SE/Steam) login flow, which TC does not use
       Tasks/SpendNuts/            SpecialShopEventHandler absent from CS 6966 (shop index / transaction state / close)
-      New upstream tweaks 2026-12-12 (never shipped on TC; need IUnlockState members, newer clib/Lumina, CS 7.x):
-      Tasks/PotdGrips/ Tasks/UseUnlockables/ ARGlamourLog EnhancedChatMessages EnhancedPartyFinder
-      EnhancedWeapons FFXIVCollectExport/ RelicTracker/
+    Restored 2026-12-22 through Utilities/TcCompat and upstream CS signatures: AutoBusy, PreventConfirmTargetingChat,
+    ReQueueCC, KeepTooltipsAlive, CollectableRewardTooltip, PotdGrips, UseUnlockables, ARGlamourLog,
+    EnhancedChatMessages, EnhancedPartyFinder, EnhancedWeapons, FFXIVCollectExport, RelicTracker.
     Remove an entry when TC's FFXIVClientStructs / Dalamud gains the member.
   -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Automaton'">
+    <!-- IUnlockState is marked experimental on api13 -->
+    <NoWarn>$(NoWarn);Dalamud001</NoWarn>
+  </PropertyGroup>
   <ItemGroup Condition="'$(MSBuildProjectName)' == 'Automaton'">
-    <Compile Remove="Tweaks\AutoBusy.cs" />
-    <Compile Remove="Tweaks\PreventConfirmTargetingChat.cs" />
-    <Compile Remove="Tweaks\ReQueueCC.cs" />
-    <Compile Remove="Tweaks\KeepTooltipsAlive.cs" />
-    <Compile Remove="Tweaks\CollectableRewardTooltip.cs" />
     <Compile Remove="Tweaks\AutoRelog\**" />
     <Compile Remove="Tasks\SpendNuts\**" />
-    <Compile Remove="Tasks\PotdGrips\**" />
-    <Compile Remove="Tasks\UseUnlockables\**" />
-    <Compile Remove="Tweaks\ARGlamourLog.cs" />
-    <Compile Remove="Tweaks\EnhancedChatMessages.cs" />
-    <Compile Remove="Tweaks\EnhancedPartyFinder.cs" />
-    <Compile Remove="Tweaks\EnhancedWeapons.cs" />
-    <Compile Remove="Tweaks\FFXIVCollectExport\**" />
-    <Compile Remove="Tweaks\RelicTracker\**" />
   </ItemGroup>
 </Project>

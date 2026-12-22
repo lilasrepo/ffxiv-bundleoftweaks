@@ -247,7 +247,10 @@ public partial class MultiboxTools {
 
         try {
             // B1(api13): 4-arg InfoProxyPartyInvite.Invite is CS 7.x; CS 6966 InviteToParty (see MultiboxTools.Invites.cs)
-            InfoProxyPartyInvite.Instance()->InviteToParty(peer.Cid, peer.Name, peer.WorldId);
+            if (!InfoProxyPartyInvite.Instance()->InviteToParty(peer.Cid, peer.Name, peer.WorldId)) {
+                Warning($"Failed to invite {peer.DisplayName}");
+                return false;
+            }
             Log($"Invited {peer.DisplayName}");
             return true;
         }

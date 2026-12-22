@@ -12,6 +12,7 @@ public static class TerritoryTypeExtensions {
     extension(TerritoryType row) {
         public bool AllowsFlight => row.AetherCurrentCompFlgSet.RowId != 0;
         public bool IsWorkshop => row.BGM.RowId is 328;
+        public bool IsWorldTravelTerritory => row.RowId is 129 or 130 or 132;
         public bool IsDuty => ContentFinderCondition.Any(r => row.RowId is not 0 && r.TerritoryType.RowId == row.RowId);
         public Aetheryte? PrimaryAetheryte {
             get {
@@ -27,6 +28,11 @@ public static class TerritoryTypeExtensions {
             }
         }
         public bool IsPrimaryAetheryteUnlocked => get_PrimaryAetheryte(row)?.IsUnlocked ?? false;
+
+        // 0 = off, 1 = receive only, 2 = send + receive. null = no restrictions
+        public byte? GetChatRule(Dalamud.Game.Text.XivChatType type)
+            => row.TerritoryIntendedUse.ValueNullable?.ChatRule.ValueNullable is { } rule ? XivChatTypeExtensions.GetRuleValue(rule, type) : null;
+        public bool CanSendChat(Dalamud.Game.Text.XivChatType type) => GetChatRule(row, type) is null or 2;
 
         public Weather GetPreviousWeather() => GetWeatherAt(row, GetCurrentWeatherRootTime().AddSeconds(-WeatherPeriod));
         public Weather GetCurrentWeather() => GetWeatherAt(row, GetCurrentWeatherRootTime());

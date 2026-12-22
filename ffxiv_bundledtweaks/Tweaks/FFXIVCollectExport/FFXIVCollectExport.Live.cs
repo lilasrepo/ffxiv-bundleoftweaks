@@ -35,13 +35,11 @@ public partial class FFXIVCollectExport {
         Add("occult_records", () => MKDLore.Where(unlock.IsMKDLoreUnlocked).Select(r => r.RowId));
         Add("orchestrions", () => Orchestrion.Where(unlock.IsOrchestrionUnlocked).Select(r => r.RowId));
         Add("spells", () => AozAction.Where(r => r.RowId != 0 && unlock.IsAozActionUnlocked(r)).Select(r => r.RowId));
-        Add("survey_records", () => VVDNotebookContents.Where(row => row.RowId != 0 && PlayerState.Instance()->CompletedVVDNotebookContentsBitArray.TryGet((int)row.RowId - 1, out var unlocked) && unlocked).Select(row => row.RowId));
+        // B1(api13): PlayerState.CompletedVVDNotebookContentsBitArray is absent from CS 6966.
+        live.Unavailable["survey_records"] = "Not readable on this game version.";
 
-        var xbm = XBMManager.Instance();
-        if (xbm != null && xbm->State == XBMManager.DataState.Received)
-            Add("beasts", () => GetUnlockedPets(xbm));
-        else
-            live.Unavailable["beasts"] = "Beastmaster pet list didn't load. Refresh to try again.";
+        // porting-note(api13): Beastmaster (game 7.5) does not exist on TC, nor does XBMManager in CS 6966.
+        live.Unavailable["beasts"] = "Beastmaster is not available on this game version.";
 
         // TODO: replace above with this when dalamud is less shit
         //Add("beasts", () => XBMPet.Where(unlock.IsXBMPetUnlocked).Select(r => r.RowId));
@@ -60,15 +58,6 @@ public partial class FFXIVCollectExport {
         live.Unavailable["field_records"] = "Currently not supported.";
         live.Unavailable["relics"] = "There is no good way to figure out if you've done a relic.";
         return live;
-    }
-
-    private static unsafe List<uint> GetUnlockedPets(XBMManager* xbm) {
-        var ids = new List<uint>();
-        var bits = xbm->UnlockedPetsBitArray;
-        for (var i = 0; bits.TryGet(i, out var unlocked); i++)
-            if (unlocked)
-                ids.Add((uint)i + 1);
-        return ids;
     }
 
     private static unsafe bool IsFrameUnlocked(BannerCondition row) {

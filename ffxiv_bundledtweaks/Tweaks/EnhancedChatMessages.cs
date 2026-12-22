@@ -47,12 +47,12 @@ public partial class EnhancedChatMessages : Tweak<EnhancedChatMessagesConfigurat
     private readonly Dictionary<(uint Territory, uint Map, int RawX, int RawY), uint> _mapLinkWorlds = [];
 
     public override void OnEnable() {
-        IChatGui.Get().ChatMessage += OnChatMessage;
+        ChatMessageCompat.Subscribe(OnChatMessage); // porting-note(api13): see ChatMessageCompat
         _worldLinkPayload = IChatGui.Get().AddChatLinkHandler((uint)LinkHandlerId.WorldTravelLinkPayload, HandleWorldLink);
     }
 
     public override void OnDisable() {
-        IChatGui.Get().ChatMessage -= OnChatMessage;
+        ChatMessageCompat.Unsubscribe(OnChatMessage);
         IChatGui.Get().RemoveChatLinkHandler((uint)LinkHandlerId.WorldTravelLinkPayload);
         _mapLinkWorlds.Clear();
         _worldRegex = null;
@@ -64,7 +64,8 @@ public partial class EnhancedChatMessages : Tweak<EnhancedChatMessagesConfigurat
             return _worldRegex;
 
         var names = World.CurrentDataCenterWorlds.Select(w => Regex.Escape(w.Name.ExtractText())).Where(n => n.Length > 0).OrderByDescending(n => n.Length);
-        _worldRegex = new Regex($@"\b(?:{string.Join('|', names)})\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        // porting-note: TC world names are Chinese, where \b never matches between two characters
+        _worldRegex = new Regex($@"(?<![A-Za-z])(?:{string.Join('|', names)})(?![A-Za-z])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         _worldRegexDataCenter = dc;
         return _worldRegex;
     }

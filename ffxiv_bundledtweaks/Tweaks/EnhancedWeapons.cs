@@ -53,7 +53,7 @@ public unsafe partial class EnhancedWeapons : Tweak<EnhancedWeaponsConfiguration
 
         var emote = (ushort)(draw ? 238 : 237);
         if (Config.UseEmotes && UIState.Instance()->IsEmoteUnlocked(emote) && EmoteManager.Instance()->CanExecuteEmote(emote)) {
-            var option = new EmoteController.PlayEmoteOption { TargetId = 0xE0000000, DisableLogMessage = true };
+            var option = new EmoteController.PlayEmoteOption { VirtualTable = EmoteController.PlayEmoteOption.StaticVirtualTablePointer, TargetId = 0xE0000000, Flags = 1 /* porting-note(api13): DisableLogMessage */ };
             AgentEmote.Instance()->ExecuteEmote(emote, &option, false, false);
             // emote only toggles the weapon if the animation started, which doesn't work while moving
             if (state->IsUnsheathed == draw)
@@ -78,7 +78,7 @@ public unsafe partial class EnhancedWeapons : Tweak<EnhancedWeaponsConfiguration
         var player = Control.GetLocalPlayer();
         if (player == null)
             return null;
-        var cb = (CharacterBase*)player->DrawData.Weapon(slot).DrawData.DrawObject;
+        var cb = (CharacterBase*)player->DrawData.Weapon(slot).DrawObject;
         return cb != null && cb->GetModelType() == CharacterBase.ModelType.Weapon ? cb : null;
     }
 }

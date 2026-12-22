@@ -108,7 +108,8 @@ public partial class RelicTracker {
             for (var s = 0; s < family.Stages.Length; s++)
                 family.Stages[s] ??= StageName(family.Weapons.Where(w => w.Cells[s].Items.Length > 0).Select(w => Item.GetRow(w.Cells[s].Items[0]).Name.ToString()), s);
         }
-        return families;
+        // porting-note: Eureka() matches English item names, so it finds nothing on the TC client; an empty family can't be drawn
+        return [.. families.Where(f => f.Weapons.Count > 0)];
     }
 
     private static Family Zodiac() {

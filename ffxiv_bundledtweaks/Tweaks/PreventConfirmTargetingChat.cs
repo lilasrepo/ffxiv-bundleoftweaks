@@ -8,7 +8,8 @@ public partial class PreventConfirmTargetingChat : Tweak {
     public override string Name => "Prevent Confirm Targeting Chat";
     public override string Description => TcLoc.T("If the confirm keybind would target the chat window, prevent it.");
 
-    [AddressHook<AtkModule>(nameof(AtkModule.MemberFunctionPointers.HandleInput))]
+    // porting-note(api13): AtkModule.HandleInput is absent from CS 6966; hooked through upstream CS's own signature (one match on TC client 2026.11.05).
+    [SigHook("E8 ?? ?? ?? ?? 41 B6 01 40 B5 02")]
     public unsafe byte HandleInput(AtkModule* atkModule, UIInputData* inputData, bool isPadMouseModeEnabled) {
         try {
             if (atkModule is not null && inputData is not null

@@ -52,7 +52,12 @@ public class KillFlag(string world) : TaskBase {
 
     private async Task Return() {
         using var scope = BeginScope(nameof(Return));
-        // TODO(api13): party disband/leave is absent at api13 / FFXIVClientStructs 6966; returns in party.
+        if (InfoProxyCrossRealm.IsLocalPlayerInParty()) {
+            if (InfoProxyCrossRealm.IsLocalPlayerPartyLeader())
+                await WaitUntil(IPartyList.Get().DisbandParty, "WaitForDisband");
+            else
+                await WaitUntil(IPartyList.Get().LeaveParty, "WaitForLeave");
+        }
 
         GameMain.ExecuteCommand(CommandFlag.InstantReturn.Value);
         await WaitUntilTerritory(IPlayerState.Get().HomeAetheryte.Value.Territory.RowId);

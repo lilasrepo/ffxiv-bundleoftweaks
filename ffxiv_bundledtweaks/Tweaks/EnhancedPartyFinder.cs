@@ -60,7 +60,8 @@ public unsafe partial class EnhancedPartyFinder : Tweak<EnhancedPartyFinderConfi
             var agent = AgentLookingForGroup.Instance();
             LoadPreset(agent);
             _pendingRecruit = true;
-            agent->PopulateRecruitmentCriteriaPopup(false, false);
+            // porting-note(api13): absent from CS 6966; same function, upstream CS's signature (one match on TC client 2026.11.05).
+            ((delegate* unmanaged<AgentLookingForGroup*, byte, byte, void>)ISigScanner.Get().ScanText("48 89 5C 24 ?? 48 89 74 24 ?? 48 89 7C 24 ?? 55 41 54 41 55 41 56 41 57 48 8D AC 24 ?? ?? ?? ?? B8 ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 2B E0 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 85 ?? ?? ?? ?? 8B 99"))(agent, 0, 0);
         });
 
         bool ModifierHeld() {
@@ -81,9 +82,8 @@ public unsafe partial class EnhancedPartyFinder : Tweak<EnhancedPartyFinderConfi
             return;
         _pendingRecruit = false;
 
-        var addon = (AddonLookingForGroupCondition*)args.Addon.Address;
-        if (addon->RecruitMembersButton != null)
-            addon->RecruitMembersButton->Click();
+        // B1(api13): AddonLookingForGroupCondition is absent from CS 6966, so the Recruit button's offset is unknown on TC.
+        // The window opens with the preset filled in; the player presses Recruit.
     }
 
     private void OnPasswordSetup(AddonEvent type, AddonArgs args) {

@@ -48,7 +48,7 @@ public sealed class PotdGrips(string args) : TaskBase {
         }
     }
 
-    private void OnDutyCompleted(IDutyStateEventArgs args) => dutyCompleted = true;
+    private void OnDutyCompleted(object? sender, ushort territory) => dutyCompleted = true;
     private static unsafe bool InDeepDungeon => EventFramework.Instance()->GetInstanceContentDeepDungeon() != null;
     private static unsafe int GripCount() => InventoryManager.Instance()->GetInventoryItemCount(23165);
 
@@ -334,7 +334,7 @@ public sealed class PotdGrips(string args) : TaskBase {
     }
 
     private static unsafe string ReadAtkString(AtkValue value)
-        => value.Type is AtkValueType.String or AtkValueType.ManagedString or AtkValueType.ConstString && value.String.Value != null ? MemoryHelper.ReadSeStringNullTerminated((nint)value.String.Value).TextValue.Trim() : "";
+        => value.Type is FFXIVClientStructs.FFXIV.Component.GUI.ValueType.String or FFXIVClientStructs.FFXIV.Component.GUI.ValueType.ManagedString or FFXIVClientStructs.FFXIV.Component.GUI.ValueType.String8 && value.String.Value != null ? MemoryHelper.ReadSeStringNullTerminated((nint)value.String.Value).TextValue.Trim() : "";
 
     private static string LuaText(string sheet, uint row)
         => IDataManager.Get().GetExcelSheet<RawRow>(name: sheet).GetRowOrDefault(row) is { } r ? r.ReadStringColumn(1).ExtractText().Trim() : "";

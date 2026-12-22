@@ -75,7 +75,7 @@ public class ARGlamourLog : ARTweak {
         }
 
         private static DGameObject? FindStorage(uint handlerId)
-            => IObjectTable.Get().FirstOrDefault(o => o.ObjectKind is ObjectKind.EventObj && o.IsTargetable && Sheets.EObj.TryGetRow(o.BaseId, out var row) && row.Data.RowId == handlerId);
+            => IObjectTable.Get().FirstOrDefault(o => o.ObjectKind is ObjectKind.EventObj && o.IsTargetable && Sheets.EObj.TryGetRow(o.BaseId, out var row) && row.Data == handlerId);
 
         private static bool IsInInn()
             => Sheets.TerritoryType.TryGetRow(IClientState.Get().TerritoryType, out var row) && row.TerritoryIntendedUse.Value.StructsEnum is TerritoryIntendedUse.Inn;

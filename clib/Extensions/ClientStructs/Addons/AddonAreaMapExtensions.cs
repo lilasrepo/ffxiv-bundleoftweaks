@@ -8,8 +8,17 @@ using System.Text.RegularExpressions;
 namespace clib.Extensions;
 
 public static unsafe partial class AddonAreaMapExtensions {
+    // porting-note(api13): CS 6966 leaves AddonAreaMap.MouseCoords unnamed; same struct size (0x7E0) and offset (0x7B0) as
+    // upstream CS, and the offset Lifestream reads.
+    private static Vector2 GetMouseCoords(ref AddonAreaMap areaMap) {
+        fixed (AddonAreaMap* ptr = &areaMap) {
+            var c = (ushort*)((byte*)ptr + 0x7B0);
+            return new(c[0] + c[1] / 100f, c[2] + c[3] / 100f);
+        }
+    }
+
     public static Vector2? GetMouseWorldCoords(ref this AddonAreaMap areaMap)
-        => MapToWorld(areaMap.MouseCoords, Map.GetRowRef(AgentMap.Instance()->SelectedMapId).Value);
+        => MapToWorld(GetMouseCoords(ref areaMap), Map.GetRowRef(AgentMap.Instance()->SelectedMapId).Value);
 
     private static string ConvertSubscriptToNumber(string input) {
         var result = new StringBuilder();

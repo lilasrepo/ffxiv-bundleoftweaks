@@ -18,7 +18,8 @@ public unsafe partial class AutoBusy : Tweak {
         return UseActionHook.Original(self, actionType, actionId, targetId, extraParam, mode, comboRouteId, outOptAreaTargeted);
     }
 
-    [AddressHook<PacketDispatcher>(nameof(PacketDispatcher.MemberFunctionPointers.HandleActorControlPacket))]
+    // porting-note(api13): PacketDispatcher.HandleActorControlPacket is absent from CS 6966; hooked through upstream CS's own signature (one match on TC client 2026.11.05).
+    [SigHook("40 55 53 57 41 54 41 56 48 8D AC 24 ?? ?? ?? ?? B8 ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 2B E0 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 85 ?? ?? ?? ?? 8B 85")]
     internal void HandleActorControlPacket(uint entityId, uint category, uint a1, uint a2, uint a3, uint a4, uint a5, uint a6, uint a7, uint a8, GameObjectId targetId, bool isRecorded) {
         if (entityId == IObjectTable.Get().LocalPlayer?.EntityId && IObjectTable.Get().LocalPlayer is { OnlineStatus.RowId: 12 }) {
             if (category is 15) { // CancelCast
