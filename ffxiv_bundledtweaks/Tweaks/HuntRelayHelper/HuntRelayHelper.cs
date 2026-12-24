@@ -354,6 +354,7 @@ public class HuntRelayHelper : Tweak<HuntRelayHelperConfiguration> {
                     }
                     break;
                 case "<datacenter>":
+                    // B1(api13): upstream reads the World sheet's newer LogicalDataCenter column (Unknown0); TC 7.20 only has DataCenter
                     sb.Append(World.DataCenter.Value.Name);
                     break;
                 default:
