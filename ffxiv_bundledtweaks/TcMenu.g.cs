@@ -9,7 +9,7 @@ internal static class TcMenu
     // property, English fallback, zh-TW
     private static readonly string[][] Texts =
     {
-        new[] { "Punchline", "Yet another tweaks collection plugin.", "又一個小功能合集。" },
+        new[] { "Punchline", "Yet another tweaks collection plugin.", "小功能合集：FATE 工具、點擊移動、自動排隊、多開管理等。" },
         new[] { "Description", "Tweaks that are sometimes simple, sometimes not.", "各種小調整，有些簡單，有些不簡單。" },
     };
 
