@@ -2,7 +2,7 @@ namespace ComplexTweaks.IPC;
 
 public abstract class BaseIPC(string name, string? repo = null) {
     public string Name { get; } = name;
-    public string? Repo { get; } = repo;
+    public string? Repo { get; } = LilasRepo.Redirect(name, repo);
     public bool IsLoaded => Svc.Interface.InstalledPlugins.Any(p => p.InternalName == Name && p.IsLoaded);
 
     protected const string Dynamis = "https://puni.sh/api/repository/";
