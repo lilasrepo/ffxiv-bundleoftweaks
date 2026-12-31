@@ -9,7 +9,7 @@
   </PropertyGroup>
 
     <PropertyGroup>
-        <Version>69.24205</Version>
+        <Version>69.24206</Version>
         <LangVersion>preview</LangVersion>
 		<GenerateErrorForMissingTargetingPacks>false</GenerateErrorForMissingTargetingPacks>
 		<RootNamespace>ComplexTweaks</RootNamespace>

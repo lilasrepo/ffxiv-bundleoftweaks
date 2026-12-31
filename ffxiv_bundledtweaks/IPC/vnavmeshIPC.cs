@@ -3,6 +3,9 @@ using System.Threading.Tasks;
 namespace ComplexTweaks.IPC;
 
 public sealed partial class NavmeshIPC() : BaseIPC("vnavmesh", Veyn), IPluginService {
+    // porting-note: MappingTheRealm offers the same calls when vnavmesh is absent, so ask for the call, not the plugin
+    public override bool IsLoaded => Svc.Interface.GetIpcSubscriber<bool>("vnavmesh.Nav.IsReady").HasFunction;
+
     [Ipc("Nav.*")] public partial bool IsReady { get; }
     [Ipc("Nav.*", Fallback = -1f)] public partial float BuildProgress { get; }
 
